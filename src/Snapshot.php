@@ -38,8 +38,8 @@ final class Snapshot
         $root = dirname(__DIR__);
         $schema = json_decode(file_get_contents($root.'/config/snapshot.json'), true, flags: JSON_THROW_ON_ERROR);
         $config = json_decode(file_get_contents($root.'/dataset.json'), true, flags: JSON_THROW_ON_ERROR);
-        $identity = $this->rows('SELECT d.code, d.metadata::VARCHAR AS metadata, epoch_ms(d.built_at) AS dataset_ms,
-            e.model_digest, epoch_ms(e.built_at) AS embedding_ms, (SELECT count(*) FROM movies) AS n
+        $identity = $this->rows('SELECT d.code, d.metadata::VARCHAR AS metadata, epoch_us(d.built_at) // 1000 AS dataset_ms,
+            e.model_digest, epoch_us(e.built_at) // 1000 AS embedding_ms, (SELECT count(*) FROM movies) AS n
             FROM _dataset d CROSS JOIN _embeddings e');
         $row = $identity[0] ?? [];
         $source = $schema['embedding']['dataset'];

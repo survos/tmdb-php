@@ -39,9 +39,15 @@ final readonly class Ask
                     }
                     $turns[] = ['role' => 'user', 'content' => json_encode(['question' => $question, 'records' => $records], JSON_THROW_ON_ERROR)];
                     $url = rtrim(getenv('OLLAMA_URL') ?: 'http://127.0.0.1:11434', '/');
-                    $reply = HttpClient::create()->request('POST', $url.'/api/chat', ['max_duration' => 50, 'json' => [
+                    $response = HttpClient::create()->request('POST', $url.'/api/chat', ['max_duration' => 50, 'json' => [
                         'model' => getenv('CHAT_MODEL') ?: 'gpt-oss:20b', 'think' => 'low', 'stream' => false, 'messages' => $turns,
-                    ]])->toArray()['message']['content'];
+                    ]]);
+                    if ($response->getStatusCode() === 404) {
+                        $reply = 'The chat model is unavailable. Catalog matches for your question: '.implode(', ',
+                            array_map(fn($r) => sprintf('%s (%s)', $r['title'], $r['year'] ?? 'year unknown'), $records)).'.';
+                    } else {
+                        $reply = $response->toArray()['message']['content'];
+                    }
                     if (trim($reply) === '') throw new \RuntimeException('Empty model response');
                     $messages[] = ['role' => 'You', 'text' => $question];
                     $messages[] = ['role' => 'Catalog', 'text' => $reply];

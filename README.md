@@ -12,7 +12,7 @@ export DB_PATH=/absolute/path/to/movies-2026.v2.duckdb
 symfony server:start
 ~~~
 
-The search page, schema, and keyword search work entirely from the local file. Movie cards link to the original site's film pages. The Meaning tab uses the matching Nomic v1.5 model at OLLAMA_URL (default http://127.0.0.1:11434). The model digest is checked against the snapshot. The /ask page uses the AI Chat bundle's Twig composer and Stimulus controller, retrieves five records via the same DuckDB search, and answers using Ollama's CHAT_MODEL (default gpt-oss:20b) with catalog sources. Its bounded history lives in the browser's server-side session.
+The search page, schema, and keyword search work entirely from the local file. Movie cards link to the original site's film pages. The Meaning tab uses the matching Nomic v1.5 model at OLLAMA_URL (default http://127.0.0.1:11434). The model digest is checked against the snapshot. The /ask page uses the AI Chat bundle's Twig composer and Stimulus controller, retrieves five records via the same DuckDB search, and answers using Ollama's CHAT_MODEL (default gpt-oss:20b) with catalog sources. If the configured chat model is missing, the composer labels the catalog matches and still links their sources. Its bounded history lives in the browser's server-side session.
 
 ## Request path
 
