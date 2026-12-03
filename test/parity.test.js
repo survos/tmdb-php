@@ -38,7 +38,7 @@ const cases = {
   'zero hits per page and only object IDs': [{params:{hitsPerPage:0,facets:['year']}},{params:{attributesToRetrieve:[]}}],
   'every lexical sort': ['movies','movies_year_asc','movies_year_desc','movies_votes_desc','movies_rating_desc','movies_popularity_desc','movies_title_asc']
     .map(indexName => ({indexName,params:{query:'star',hitsPerPage:3,page:2}})),
-  
+
 };
 for (const [name,requests] of Object.entries(cases)) test(name, {skip}, async () => {
   const normalize = ({results}) => results.map(({processingTimingsMS,processingTimeMS,...result}) => result);

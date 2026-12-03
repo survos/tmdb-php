@@ -43,6 +43,24 @@ BASE_URL=http://127.0.0.1:13913 BENCH_NAME=php-fpm npm run bench
 
 The search tests come from the reference repo and check independent SQL answers. The parity tests call both real HTTP servers. The benchmark uses the reference helper-generated batches, 20 warm iterations, fresh text, and 4- and 16-client mixes. Run against already listening servers. Its first timing is the first scenario request, not a cold boot. PHP opens one PDO connection per batch. The driver rejects PDO::ATTR_PERSISTENT. Each FPM child has its own DuckDB instance during a request, so configure memory_limit per child and WEB_CONCURRENCY together.
 
+## Measured baseline, December 3, 2026
+
+Apple M4 Pro, same local v2 file, four DuckDB threads per instance. Node 26.8.1 used two pooled connections to one 1 GB instance. PHP 8.5.13 used two static FPM workers with a 1 GB limit per request, native driver 2.0.1.0 locally, and Caddy as the local FastCGI frontend. The production buildpack installs driver 2.0.1.2 and nginx. These are application-level HTTP measurements and include different connection and cache lifetimes.
+
+| Scenario | Node warm p50 | PHP-FPM warm p50 |
+|---|---:|---:|
+| Browse with ten facets | 53.7 ms | 134.5 ms |
+| Love with ten facets | 104.3 ms | 323.2 ms |
+| Four refinements | 57.8 ms | 100.6 ms |
+| War with four refinements | 135.1 ms | 396.5 ms |
+| Rating sort, page 40 | 37.2 ms | 66.1 ms |
+| The with ten facets | 351.4 ms | 469.6 ms |
+| Fresh terms with a refinement, median of 12 | 263.8 ms | 308.4 ms |
+
+At 16 clients, Node served 12.8 batches/s with p95 of 1.58 seconds. PHP served 7.4 with p95 of 2.70 seconds. Raw [Node](bench/results/node-fpm-comparison.json) and [FPM](bench/results/php-fpm.json) results include p95s, response sizes and query counts. The RSS numbers describe a Node process or one FPM child's high-water mark and cannot be compared as total service memory.
+
+A temporary local FPM probe opened the actual file, checked for a named temp table, and created it. Across 20 requests the same two worker PIDs recurred, the marker was absent on every request, and median PDO open time was 6.8 ms. The driver rejected a persistent connection with SQLSTATE IM001. Query time and data access account for more of the measured difference than opening the handle alone; these measurements do not apportion the difference between cache lifetime and SQL plans.
+
 ## Dokku
 
 Procfile uses the stock heroku/php buildpack's nginx and PHP-FPM. Select herokuish on heroku-24 amd64 with AVX2, set the PHP buildpack explicitly, and use this [extension repository](https://github.com/survos/heroku-php-extensions):

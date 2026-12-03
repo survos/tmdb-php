@@ -197,4 +197,3 @@ test('highlighting escapes HTML when emitting <mark>', { skip }, async () => {
     assert.ok(!/<(?!\/?mark>)/.test(v), v);
   }
 });
-
