@@ -1,0 +1,128 @@
+{
+  "mode": "node-fpm-comparison",
+  "date": "2026-12-03T16:01:52.638Z",
+  "machine": "darwin/arm64",
+  "versions": {
+    "node": "v26.8.1"
+  },
+  "warmRuns": 20,
+  "target": "http://127.0.0.1:13912",
+  "startup": {
+    "openMs": 76,
+    "introspectionMs": 1345,
+    "totalMs": 1459
+  },
+  "idleMemoryMB": {
+    "rss": 1004,
+    "heapUsed": 26.6,
+    "external": 4.6
+  },
+  "scenarios": [
+    {
+      "name": "empty query, 10 facets",
+      "queries": 1,
+      "nbHits": 1279518,
+      "firstMs": 57,
+      "firstDbMs": 54.1,
+      "warmP50Ms": 53.7,
+      "warmP95Ms": 55.4,
+      "warmDbP50Ms": 51.5,
+      "serializeP50Ms": 0.1,
+      "responseKB": 30.3
+    },
+    {
+      "name": "text \"love\", 10 facets",
+      "queries": 1,
+      "nbHits": 124994,
+      "firstMs": 296.6,
+      "firstDbMs": 294.3,
+      "warmP50Ms": 104.3,
+      "warmP95Ms": 109.2,
+      "warmDbP50Ms": 102.1,
+      "serializeP50Ms": 0.1,
+      "responseKB": 29.9
+    },
+    {
+      "name": "empty query, 4 refinements (disjunctive)",
+      "queries": 5,
+      "nbHits": 1200,
+      "firstMs": 61.7,
+      "firstDbMs": 59.6,
+      "warmP50Ms": 57.8,
+      "warmP95Ms": 61.1,
+      "warmDbP50Ms": 55.6,
+      "serializeP50Ms": 0.1,
+      "responseKB": 37.4
+    },
+    {
+      "name": "text \"war\", 4 refinements (disjunctive)",
+      "queries": 5,
+      "nbHits": 639,
+      "firstMs": 131.8,
+      "firstDbMs": 129.7,
+      "warmP50Ms": 135.1,
+      "warmP95Ms": 185.4,
+      "warmDbP50Ms": 133,
+      "serializeP50Ms": 0.1,
+      "responseKB": 36.8
+    },
+    {
+      "name": "sort by rating, page 40",
+      "queries": 2,
+      "nbHits": 103622,
+      "firstMs": 37.2,
+      "firstDbMs": 35,
+      "warmP50Ms": 37.2,
+      "warmP95Ms": 38.3,
+      "warmDbP50Ms": 35.1,
+      "serializeP50Ms": 0.1,
+      "responseKB": 33.8
+    },
+    {
+      "name": "text \"the\" (very common), 10 facets",
+      "queries": 1,
+      "nbHits": 952928,
+      "firstMs": 505.3,
+      "firstDbMs": 503.1,
+      "warmP50Ms": 351.4,
+      "warmP95Ms": 370.5,
+      "warmDbP50Ms": 349.3,
+      "serializeP50Ms": 0.1,
+      "responseKB": 35.4
+    },
+    {
+      "name": "new text each time + 1 refinement",
+      "queries": 2,
+      "nbHits": null,
+      "firstMs": null,
+      "warmP50Ms": 263.8,
+      "warmP95Ms": 298.6,
+      "warmDbP50Ms": 261.7,
+      "serializeP50Ms": 0.1,
+      "responseKB": 32.9
+    }
+  ],
+  "concurrency4": {
+    "clients": 4,
+    "batches": 40,
+    "throughputBatchesPerS": 11.8,
+    "p50Ms": 298.4,
+    "p95Ms": 646.2,
+    "maxMs": 678.4,
+    "peakRssMB": 788.5
+  },
+  "concurrency16": {
+    "clients": 16,
+    "batches": 160,
+    "throughputBatchesPerS": 12.8,
+    "p50Ms": 1227.6,
+    "p95Ms": 1582.8,
+    "maxMs": 1714.3,
+    "peakRssMB": 793.5
+  },
+  "activeMemoryMB": {
+    "rss": 793.5,
+    "heapUsed": 34.6,
+    "external": 4.7
+  }
+}

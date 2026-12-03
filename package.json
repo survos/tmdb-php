@@ -1,0 +1,7 @@
+{
+  "name": "tmdb-php-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test test/*.test.js", "bench": "node bench/bench.js"},
+  "devDependencies": {"@duckdb/node-api": "2.0.1-r.1", "algoliasearch-helper": "3.30.3"}
+}

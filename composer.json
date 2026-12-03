@@ -1,0 +1,21 @@
+{
+    "name": "survos/tmdb-php",
+    "description": "InstantSearch over the read-only TMDB DuckDB snapshot with Symfony and native PDO",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "~8.5.0",
+        "ext-mbstring": "*",
+        "ext-pdo_duckdb": "*",
+        "survos/ai-chat-bundle": "^2.47",
+        "survos/search-bundle": "^2",
+        "symfony/ai-agent": "^1.0@beta",
+        "symfony/ai-platform": "^1.0@beta",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/security-csrf": "8.2.*",
+        "symfony/stimulus-bundle": "^3",
+        "symfony/twig-bundle": "8.2.*"
+    },
+    "autoload": {"psr-4": {"App\\": "src/"}},
+    "config": {"sort-packages": true}
+}

@@ -1,0 +1,78 @@
+<?php
+namespace App;
+
+use InvalidArgumentException;
+use JsonException;
+use Symfony\Component\HttpFoundation\{JsonResponse, RedirectResponse, Request, Response};
+use Symfony\Component\Routing\Attribute\Route;
+
+final class Controller
+{
+    #[Route('/', methods: ['GET'])]
+    public function home(): Response
+    {
+        return new Response(file_get_contents(dirname(__DIR__).'/config/search.html'));
+    }
+
+    #[Route('/movie/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function movie(string $id): Response
+    {
+        return new RedirectResponse('https://tmdb.survos.com/movie/'.$id);
+    }
+
+    #[Route('/health', methods: ['GET'])]
+    public function health(): JsonResponse
+    {
+        $start = hrtime(true);
+        $snapshot = new Snapshot();
+        $memory = memory_get_usage(true);
+        $rss = getrusage()['ru_maxrss'] * (PHP_OS_FAMILY === 'Darwin' ? 1 : 1024);
+        $total = Snapshot::ms($start);
+        return new JsonResponse([
+            'status' => 'ok', 'database' => basename($snapshot->path), 'storage' => 'local disk',
+            'records' => $snapshot->schema['totalRecords'],
+            'uptimeS' => null,
+            'startup' => ['openMs' => $snapshot->openMs, 'introspectionMs' => $snapshot->schema['introspectionMs'], 'totalMs' => $total],
+            'pool' => ['size' => 1, 'active' => 1, 'idle' => 0, 'waiting' => null, 'completed' => null],
+            'memoryMB' => ['rss' => round($rss / 1e6, 1), 'heapUsed' => round($memory / 1e6, 1), 'external' => null],
+            'versions' => ['php' => PHP_VERSION, 'symfony' => Kernel::VERSION, 'pdo_duckdb' => phpversion('pdo_duckdb'),
+                'duckdb' => $snapshot->db->query('SELECT version()')->fetchColumn()],
+        ], headers: ['Cache-Control' => 'no-store']);
+    }
+
+    #[Route('/api/schema', methods: ['GET'])]
+    public function schema(): JsonResponse
+    {
+        return new JsonResponse((new Snapshot())->schema, headers: ['Cache-Control' => 'public, max-age=300']);
+    }
+
+    #[Route('/api/search', methods: ['POST'])]
+    public function search(Request $request): Response
+    {
+        if (strlen($request->getContent()) > 262144) {
+            return new JsonResponse(['error' => 'request body too large'], 413);
+        }
+        try {
+            $body = json_decode($request->getContent(), flags: JSON_THROW_ON_ERROR);
+            $requests = $body->requests ?? null;
+            if (!is_array($requests) || !$requests || count($requests) > 50) {
+                throw new InvalidArgumentException('requests must contain 1 to 50 objects');
+            }
+            $start = hrtime(true);
+            $search = new Search(new Snapshot());
+            $results = $search->batch($requests);
+            $db = Snapshot::ms($start);
+            $serialize = hrtime(true);
+            $json = json_encode(['results' => $results], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $ms = Snapshot::ms($serialize);
+            return new JsonResponse($json, headers: [
+                'Server-Timing' => "db;dur=$db, serialize;dur=$ms", 'X-Search-Db-Ms' => $db, 'X-Search-Serialize-Ms' => $ms,
+            ], json: true);
+        } catch (JsonException|InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+            return new JsonResponse(['error' => 'internal error'], 500);
+        }
+    }
+}

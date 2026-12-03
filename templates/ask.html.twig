@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask the movie catalog</title><link rel="stylesheet" href="/assets/bootstrap.min.css">
+<script type="importmap">{"imports":{"@hotwired/stimulus":"/assets/stimulus.js"}}</script></head>
+<body><main class="container py-4"><a href="/">Search movies</a><h1 class="my-3">Ask the movie catalog</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% include '@SurvosAiChat/widget.html.twig' with {action:'/ask', maxLength:200, samples:[{label:'Space exploration',question:'Which movies explore human isolation in space?'}]} %}
+{% if sources %}<h2 class="h5 mt-4">Catalog sources for the latest answer</h2><ul>
+{% for id, title in sources %}<li><a href="/movie/{{ id }}">{{ title }}</a></li>{% endfor %}</ul>{% endif %}
+</main><script type="module">
+import {Application} from '@hotwired/stimulus';
+import Chat from '/assets/chat_controller.js';
+Application.start().register('survos--ai-chat-bundle--chat', Chat);
+</script></body></html>

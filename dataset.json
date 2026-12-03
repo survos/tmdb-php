@@ -1,0 +1,247 @@
+{
+  "dataset": {
+    "title": "TMDB Movies 2026",
+    "description": "1.28 million movies from The Movie Database, with 768-dimension Nomic v1.5 embeddings (not exposed here).",
+    "source": "https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic",
+    "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "attributionUrl": "https://www.themoviedb.org/"
+  },
+  "navigation": [
+    {
+      "label": "Search",
+      "href": "/",
+      "match": [
+        "/",
+        "/movie/"
+      ]
+    },
+    {
+      "label": "Ask",
+      "href": "/ask"
+    },
+    {
+      "label": "About the data",
+      "href": "/about"
+    },
+    {
+      "label": "API & MCP",
+      "href": "/api"
+    }
+  ],
+  "table": "movies",
+  "primaryKey": "id",
+  "titleAttribute": "title",
+  "exclude": [
+    "embedding"
+  ],
+  "searchableAttributes": [
+    "title",
+    "original_title",
+    "tagline",
+    "overview"
+  ],
+  "embedding": {
+    "column": "embedding",
+    "provenance": {
+      "table": "embedding_provenance",
+      "model": "source",
+      "digest": "model_digest",
+      "recipe": "recipe"
+    },
+    "queryFormats": {
+      "nomic-embed-text": "search_query: {q}",
+      "qwen3-embedding": "Instruct: Given a description of a movie, retrieve movies whose plot and themes match it\nQuery: {q}"
+    },
+    "semanticCandidates": 2000,
+    "semanticPrior": {
+      "column": "vote_count",
+      "weight": 0.01,
+      "note": "Ordering only: cosine + weight * ln(1 + votes). Candidates are chosen by cosine alone. Untuned guess; tune against relevance judgments."
+    }
+  },
+  "displayAttributes": [
+    "id",
+    "title",
+    "original_title",
+    "year",
+    "release_date",
+    "overview",
+    "tagline",
+    "genres",
+    "original_language",
+    "certification_us",
+    "runtime",
+    "vote_average",
+    "vote_count",
+    "popularity",
+    "poster_path",
+    "director",
+    "imdb_id",
+    "status"
+  ],
+  "hitsPerPage": 24,
+  "image": {
+    "attribute": "poster_path",
+    "baseUrl": "https://image.tmdb.org/t/p/w342",
+    "sizesBaseUrl": "https://image.tmdb.org/t/p/",
+    "note": "TMDB permits poster display with attribution; images are hot-linked, never copied."
+  },
+  "inference": {
+    "maxCategoricalCardinality": 300
+  },
+  "facets": [
+    {
+      "attribute": "genres",
+      "label": "Genre",
+      "limit": 20
+    },
+    {
+      "attribute": "original_language",
+      "label": "Original language",
+      "limit": 10,
+      "showMoreLimit": 60
+    },
+    {
+      "attribute": "certification_us",
+      "label": "US certification"
+    },
+    {
+      "attribute": "production_countries",
+      "label": "Production country",
+      "limit": 10,
+      "showMoreLimit": 60
+    },
+    {
+      "attribute": "status",
+      "label": "Status"
+    },
+    {
+      "attribute": "year",
+      "label": "Release year",
+      "type": "range"
+    },
+    {
+      "attribute": "vote_average",
+      "label": "Rating",
+      "step": 0.1
+    },
+    {
+      "attribute": "vote_count",
+      "label": "Vote count"
+    },
+    {
+      "attribute": "popularity",
+      "label": "Popularity",
+      "step": 0.1
+    },
+    {
+      "attribute": "runtime",
+      "label": "Runtime (min)",
+      "step": 1,
+      "precision": 0
+    }
+  ],
+  "sorts": [
+    {
+      "index": "movies",
+      "label": "Relevance, then popularity",
+      "relevance": true,
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_semantic",
+      "label": "Best match by meaning",
+      "semantic": true,
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_popularity_desc",
+      "label": "Most popular",
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_rating_desc",
+      "label": "Highest rated",
+      "orderBy": [
+        [
+          "vote_average",
+          "desc"
+        ],
+        [
+          "vote_count",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_votes_desc",
+      "label": "Most votes",
+      "orderBy": [
+        [
+          "vote_count",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_year_desc",
+      "label": "Newest",
+      "orderBy": [
+        [
+          "release_date",
+          "desc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_year_asc",
+      "label": "Oldest",
+      "orderBy": [
+        [
+          "release_date",
+          "asc"
+        ]
+      ]
+    },
+    {
+      "index": "movies_title_asc",
+      "label": "Title A–Z",
+      "orderBy": [
+        [
+          "title",
+          "asc"
+        ]
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "table": "validation",
+      "groupBy": []
+    },
+    {
+      "table": "embedding_provenance",
+      "groupBy": [
+        "origin",
+        "source",
+        "model_digest",
+        "recipe"
+      ]
+    }
+  ]
+}

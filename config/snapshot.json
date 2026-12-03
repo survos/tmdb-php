@@ -1,0 +1,975 @@
+{
+  "dataset": {
+    "title": "TMDB Movies 2026",
+    "description": "1.28 million movies from The Movie Database, with 768-dimension Nomic v1.5 embeddings (not exposed here).",
+    "source": "https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic",
+    "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "attributionUrl": "https://www.themoviedb.org/"
+  },
+  "index": "movies",
+  "primaryKey": "id",
+  "totalRecords": 1279518,
+  "titleAttribute": "title",
+  "searchableAttributes": [
+    "title",
+    "original_title",
+    "tagline",
+    "overview"
+  ],
+  "displayAttributes": [
+    "id",
+    "title",
+    "original_title",
+    "year",
+    "release_date",
+    "overview",
+    "tagline",
+    "genres",
+    "original_language",
+    "certification_us",
+    "runtime",
+    "vote_average",
+    "vote_count",
+    "popularity",
+    "poster_path",
+    "director",
+    "imdb_id",
+    "status"
+  ],
+  "hitsPerPage": 24,
+  "image": {
+    "attribute": "poster_path",
+    "baseUrl": "https://image.tmdb.org/t/p/w342",
+    "sizesBaseUrl": "https://image.tmdb.org/t/p/",
+    "note": "TMDB permits poster display with attribution; images are hot-linked, never copied."
+  },
+  "facets": [
+    {
+      "attribute": "genres",
+      "label": "Genre",
+      "type": "categorical",
+      "multiValued": true,
+      "separator": ", ",
+      "native": false,
+      "columnType": "VARCHAR",
+      "limit": 20,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "array",
+        "distinct": 20,
+        "nullFraction": 0.2625
+      },
+      "topValues": [
+        {
+          "value": "Drama",
+          "count": 317678
+        },
+        {
+          "value": "Documentary",
+          "count": 245402
+        },
+        {
+          "value": "Comedy",
+          "count": 186999
+        },
+        {
+          "value": "Horror",
+          "count": 77825
+        },
+        {
+          "value": "Animation",
+          "count": 77335
+        },
+        {
+          "value": "Romance",
+          "count": 67890
+        },
+        {
+          "value": "Music",
+          "count": 67774
+        },
+        {
+          "value": "Thriller",
+          "count": 66213
+        },
+        {
+          "value": "Action",
+          "count": 58377
+        },
+        {
+          "value": "Crime",
+          "count": 44660
+        }
+      ]
+    },
+    {
+      "attribute": "original_language",
+      "label": "Original language",
+      "type": "categorical",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "VARCHAR",
+      "limit": 10,
+      "showMoreLimit": 60,
+      "inferred": {
+        "kind": "string",
+        "distinct": 174,
+        "nullFraction": 0
+      },
+      "topValues": [
+        {
+          "value": "en",
+          "count": 614932
+        },
+        {
+          "value": "fr",
+          "count": 82474
+        },
+        {
+          "value": "es",
+          "count": 81089
+        },
+        {
+          "value": "ja",
+          "count": 61142
+        },
+        {
+          "value": "de",
+          "count": 56862
+        },
+        {
+          "value": "pt",
+          "count": 44177
+        },
+        {
+          "value": "zh",
+          "count": 34385
+        },
+        {
+          "value": "ru",
+          "count": 30140
+        },
+        {
+          "value": "it",
+          "count": 29560
+        },
+        {
+          "value": "ko",
+          "count": 16472
+        }
+      ]
+    },
+    {
+      "attribute": "certification_us",
+      "label": "US certification",
+      "type": "categorical",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "VARCHAR",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "string",
+        "distinct": 8,
+        "nullFraction": 0.9261
+      },
+      "topValues": [
+        {
+          "value": "NR",
+          "count": 48307
+        },
+        {
+          "value": "R",
+          "count": 17879
+        },
+        {
+          "value": "PG-13",
+          "count": 10861
+        },
+        {
+          "value": "PG",
+          "count": 9798
+        },
+        {
+          "value": "G",
+          "count": 7095
+        },
+        {
+          "value": "NC-17",
+          "count": 678
+        },
+        {
+          "value": "TVMA",
+          "count": 1
+        },
+        {
+          "value": "UNRATED",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "attribute": "production_countries",
+      "label": "Production country",
+      "type": "categorical",
+      "multiValued": true,
+      "separator": ", ",
+      "native": false,
+      "columnType": "VARCHAR",
+      "limit": 10,
+      "showMoreLimit": 60,
+      "inferred": {
+        "kind": "array",
+        "distinct": 263,
+        "nullFraction": 0.3705
+      },
+      "topValues": [
+        {
+          "value": "United States of America",
+          "count": 192773
+        },
+        {
+          "value": "France",
+          "count": 59700
+        },
+        {
+          "value": "United Kingdom",
+          "count": 57362
+        },
+        {
+          "value": "Japan",
+          "count": 54482
+        },
+        {
+          "value": "Germany",
+          "count": 49536
+        },
+        {
+          "value": "India",
+          "count": 30809
+        },
+        {
+          "value": "Canada",
+          "count": 30542
+        },
+        {
+          "value": "Italy",
+          "count": 24647
+        },
+        {
+          "value": "Brazil",
+          "count": 24194
+        },
+        {
+          "value": "Spain",
+          "count": 21501
+        }
+      ]
+    },
+    {
+      "attribute": "status",
+      "label": "Status",
+      "type": "categorical",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "VARCHAR",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "string",
+        "distinct": 6,
+        "nullFraction": 0
+      },
+      "topValues": [
+        {
+          "value": "Released",
+          "count": 1255694
+        },
+        {
+          "value": "Post Production",
+          "count": 7372
+        },
+        {
+          "value": "Planned",
+          "count": 7107
+        },
+        {
+          "value": "In Production",
+          "count": 6836
+        },
+        {
+          "value": "Canceled",
+          "count": 1257
+        },
+        {
+          "value": "Rumored",
+          "count": 1252
+        }
+      ]
+    },
+    {
+      "attribute": "year",
+      "label": "Release year",
+      "type": "range",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "BIGINT",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "numeric",
+        "distinct": 149,
+        "nullFraction": 0.1085
+      },
+      "min": 1874,
+      "max": 2099,
+      "step": 1,
+      "precision": 0
+    },
+    {
+      "attribute": "vote_average",
+      "label": "Rating",
+      "type": "range",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "DOUBLE",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "numeric",
+        "distinct": 3812,
+        "nullFraction": 0
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "precision": 1
+    },
+    {
+      "attribute": "vote_count",
+      "label": "Vote count",
+      "type": "range",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "BIGINT",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "numeric",
+        "distinct": 4165,
+        "nullFraction": 0
+      },
+      "min": 0,
+      "max": 42038,
+      "step": 1,
+      "precision": 0
+    },
+    {
+      "attribute": "popularity",
+      "label": "Popularity",
+      "type": "range",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "DOUBLE",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "numeric",
+        "distinct": 48600,
+        "nullFraction": 0
+      },
+      "min": 0,
+      "max": 1226.2518,
+      "step": 0.1,
+      "precision": 1
+    },
+    {
+      "attribute": "runtime",
+      "label": "Runtime (min)",
+      "type": "range",
+      "multiValued": false,
+      "separator": null,
+      "native": false,
+      "columnType": "DOUBLE",
+      "limit": 10,
+      "showMoreLimit": 50,
+      "inferred": {
+        "kind": "numeric",
+        "distinct": 699,
+        "nullFraction": 0
+      },
+      "min": 0,
+      "max": 14400,
+      "step": 1,
+      "precision": 0
+    }
+  ],
+  "sorts": [
+    {
+      "value": "movies",
+      "label": "Relevance, then popularity",
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ],
+      "relevance": true,
+      "semantic": false
+    },
+    {
+      "value": "movies_semantic",
+      "label": "Best match by meaning",
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": true
+    },
+    {
+      "value": "movies_popularity_desc",
+      "label": "Most popular",
+      "orderBy": [
+        [
+          "popularity",
+          "desc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    },
+    {
+      "value": "movies_rating_desc",
+      "label": "Highest rated",
+      "orderBy": [
+        [
+          "vote_average",
+          "desc"
+        ],
+        [
+          "vote_count",
+          "desc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    },
+    {
+      "value": "movies_votes_desc",
+      "label": "Most votes",
+      "orderBy": [
+        [
+          "vote_count",
+          "desc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    },
+    {
+      "value": "movies_year_desc",
+      "label": "Newest",
+      "orderBy": [
+        [
+          "release_date",
+          "desc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    },
+    {
+      "value": "movies_year_asc",
+      "label": "Oldest",
+      "orderBy": [
+        [
+          "release_date",
+          "asc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    },
+    {
+      "value": "movies_title_asc",
+      "label": "Title A–Z",
+      "orderBy": [
+        [
+          "title",
+          "asc"
+        ]
+      ],
+      "relevance": false,
+      "semantic": false
+    }
+  ],
+  "columns": [
+    {
+      "name": "id",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 1236552,
+      "min": 2,
+      "max": 1848487
+    },
+    {
+      "name": "title",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1279498,
+      "nullFraction": 0,
+      "distinct": 1095861,
+      "avgLength": 19.4
+    },
+    {
+      "name": "original_title",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1279504,
+      "nullFraction": 0,
+      "distinct": 1146082,
+      "avgLength": 18.4
+    },
+    {
+      "name": "status",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 6,
+      "avgLength": 8.1,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "imdb_id",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 701120,
+      "nullFraction": 0.452,
+      "distinct": 703799,
+      "avgLength": 9.3
+    },
+    {
+      "name": "original_language",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 174,
+      "avgLength": 2,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "overview",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1081980,
+      "nullFraction": 0.1544,
+      "distinct": 1105381,
+      "avgLength": 265.8
+    },
+    {
+      "name": "tagline",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 197640,
+      "nullFraction": 0.8455,
+      "distinct": 190438,
+      "avgLength": 44.2
+    },
+    {
+      "name": "genres",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "array",
+      "nonNull": 943703,
+      "nullFraction": 0.2625,
+      "distinct": 16758,
+      "avgLength": 12.1,
+      "separator": ", ",
+      "elementDistinct": 20,
+      "multiValuedShare": 0.3807,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "production_companies",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 622731,
+      "nullFraction": 0.5133,
+      "distinct": 282034,
+      "avgLength": 27.1
+    },
+    {
+      "name": "production_countries",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "array",
+      "nonNull": 805399,
+      "nullFraction": 0.3705,
+      "distinct": 13773,
+      "avgLength": 12.6,
+      "separator": ", ",
+      "elementDistinct": 263,
+      "multiValuedShare": 0.0801,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "spoken_languages",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "array",
+      "nonNull": 816484,
+      "nullFraction": 0.3619,
+      "distinct": 8721,
+      "avgLength": 8.1,
+      "separator": ", ",
+      "elementDistinct": 206,
+      "multiValuedShare": 0.0905,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "director",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 1074545,
+      "nullFraction": 0.1602,
+      "distinct": 434615,
+      "avgLength": 16
+    },
+    {
+      "name": "director_of_photography",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 352921,
+      "nullFraction": 0.7242,
+      "distinct": 128371,
+      "avgLength": 15.9
+    },
+    {
+      "name": "writers",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 650941,
+      "nullFraction": 0.4913,
+      "distinct": 481717,
+      "avgLength": 23.9
+    },
+    {
+      "name": "producers",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 444346,
+      "nullFraction": 0.6527,
+      "distinct": 334253,
+      "avgLength": 32
+    },
+    {
+      "name": "music_composer",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 148700,
+      "nullFraction": 0.8838,
+      "distinct": 51443,
+      "avgLength": 16.3
+    },
+    {
+      "name": "poster_path",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 974332,
+      "nullFraction": 0.2385,
+      "distinct": 996681,
+      "avgLength": 32
+    },
+    {
+      "name": "movie_cast",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 875910,
+      "nullFraction": 0.3154,
+      "distinct": 806415,
+      "avgLength": 139.4
+    },
+    {
+      "name": "release_date",
+      "type": "DATE",
+      "nullable": true,
+      "kind": "temporal",
+      "nonNull": 1140740,
+      "nullFraction": 0.1085,
+      "distinct": 44055,
+      "min": "1874-12-09",
+      "max": "2099-11-18"
+    },
+    {
+      "name": "year",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1140740,
+      "nullFraction": 0.1085,
+      "distinct": 149,
+      "min": 1874,
+      "max": 2099,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "vote_count",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 4165,
+      "min": 0,
+      "max": 42038,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "revenue",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 18627,
+      "min": -12,
+      "max": 2942661253,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "budget",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 7246,
+      "min": 0,
+      "max": 999999999,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "imdb_votes",
+      "type": "BIGINT",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 485279,
+      "nullFraction": 0.6207,
+      "distinct": 18584,
+      "min": 5,
+      "max": 3268305,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "vote_average",
+      "type": "DOUBLE",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 3812,
+      "min": 0,
+      "max": 10,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "runtime",
+      "type": "DOUBLE",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 699,
+      "min": 0,
+      "max": 14400,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "popularity",
+      "type": "DOUBLE",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 1279518,
+      "nullFraction": 0,
+      "distinct": 48600,
+      "min": 0,
+      "max": 1226.2518,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "imdb_rating",
+      "type": "DOUBLE",
+      "nullable": true,
+      "kind": "numeric",
+      "nonNull": 485279,
+      "nullFraction": 0.6207,
+      "distinct": 88,
+      "min": 1,
+      "max": 10,
+      "facetCandidate": "range"
+    },
+    {
+      "name": "keywords",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "array",
+      "nonNull": 365289,
+      "nullFraction": 0.7145,
+      "distinct": 240275,
+      "avgLength": 43.1,
+      "separator": "|",
+      "elementDistinct": 82383,
+      "multiValuedShare": 0.678
+    },
+    {
+      "name": "certification_us",
+      "type": "VARCHAR",
+      "nullable": true,
+      "kind": "string",
+      "nonNull": 94620,
+      "nullFraction": 0.9261,
+      "distinct": 8,
+      "avgLength": 2.1,
+      "facetCandidate": "categorical"
+    },
+    {
+      "name": "embedding",
+      "type": "FLOAT[768]",
+      "kind": "vector",
+      "exposed": false
+    }
+  ],
+  "provenance": {
+    "validation": [
+      {
+        "name": "movies_count",
+        "actual": 1279518,
+        "expected": 1279518
+      },
+      {
+        "name": "distinct_ids",
+        "actual": 1279518,
+        "expected": 1279518
+      },
+      {
+        "name": "null_ids",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "reused_2025_vectors",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "fresh_2026_vectors",
+        "actual": 1279518,
+        "expected": 1279518
+      },
+      {
+        "name": "invalid_vectors",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "changed_metadata",
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "provenance_count",
+        "actual": 1279518,
+        "expected": 1279518
+      },
+      {
+        "name": "provenance_distinct_ids",
+        "actual": 1279518,
+        "expected": 1279518
+      }
+    ],
+    "embedding_provenance": [
+      {
+        "origin": "generated_2026",
+        "source": "nomic-embed-text:v1.5",
+        "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+        "recipe": "nomic-movies-v2026-1",
+        "rows": 1279518
+      }
+    ]
+  },
+  "embedding": {
+    "source": "_embeddings",
+    "catalog": null,
+    "table": "movies",
+    "key": "id",
+    "column": "embedding",
+    "dimensions": 768,
+    "name": "nomic-v1.5",
+    "model": "nomic-embed-text:v1.5",
+    "digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+    "quantization": "F16 (Ollama)",
+    "recipe": "nomic-movies-v2026-1",
+    "documentFormat": "search_document: {title} {tagline} {overview} Genres: {genres}  (empty fields skipped, space-joined)",
+    "queryFormat": "search_query: {q}",
+    "rows": 1279518,
+    "builtAt": "2026-11-29T16:47:03.566Z",
+    "dataset": {
+      "code": "tmdb-movies-2026",
+      "metadata": {
+        "title": "TMDB Movies 2026",
+        "source": {
+          "path_name": "movies-2026.duckdb",
+          "sha256": "79c7c3c9b6be79e1533f430aa8dc54b273469d7e60eb044ff9e6ba01d6457228",
+          "dataset": "https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic"
+        },
+        "rows": 1279518,
+        "layout": "movies sorted by id; embedding_bits holds packed sign bits for Hamming shortlists",
+        "built_by": "tools/build-snapshot.mjs"
+      },
+      "engine_version": "v2.0.1",
+      "built_at": "2026-11-29T16:47:03.565Z"
+    },
+    "semanticCandidates": 2000,
+    "semanticPrior": {
+      "column": "vote_count",
+      "weight": 0.01,
+      "note": "Ordering only: cosine + weight * ln(1 + votes). Candidates are chosen by cosine alone. Untuned guess; tune against relevance judgments."
+    },
+    "binaryTable": "embedding_bits",
+    "binaryKey": "id",
+    "binaryWords": 12,
+    "binaryShortlist": 1000
+  },
+  "introspectionMs": 1345,
+  "database": "movies-2026.v2.duckdb"
+}

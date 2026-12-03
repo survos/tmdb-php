@@ -1,0 +1,131 @@
+{
+  "mode": "php-fpm",
+  "date": "2026-12-03T16:02:27.816Z",
+  "machine": "darwin/arm64",
+  "versions": {
+    "php": "8.5.13",
+    "symfony": "8.2.0",
+    "pdo_duckdb": "2.0.1.0",
+    "duckdb": "v2.0.1"
+  },
+  "warmRuns": 20,
+  "target": "http://127.0.0.1:13913",
+  "startup": {
+    "openMs": 8.26,
+    "introspectionMs": 1345,
+    "totalMs": 10.45
+  },
+  "idleMemoryMB": {
+    "rss": 1024.8,
+    "heapUsed": 2.1,
+    "external": null
+  },
+  "scenarios": [
+    {
+      "name": "empty query, 10 facets",
+      "queries": 1,
+      "nbHits": 1279518,
+      "firstMs": 232.5,
+      "firstDbMs": 225.3,
+      "warmP50Ms": 134.5,
+      "warmP95Ms": 162.3,
+      "warmDbP50Ms": 129.7,
+      "serializeP50Ms": 0.1,
+      "responseKB": 30.3
+    },
+    {
+      "name": "text \"love\", 10 facets",
+      "queries": 1,
+      "nbHits": 124994,
+      "firstMs": 323.1,
+      "firstDbMs": 318.2,
+      "warmP50Ms": 323.2,
+      "warmP95Ms": 365.4,
+      "warmDbP50Ms": 318.4,
+      "serializeP50Ms": 0.1,
+      "responseKB": 29.9
+    },
+    {
+      "name": "empty query, 4 refinements (disjunctive)",
+      "queries": 5,
+      "nbHits": 1200,
+      "firstMs": 104.6,
+      "firstDbMs": 99.8,
+      "warmP50Ms": 100.6,
+      "warmP95Ms": 114.4,
+      "warmDbP50Ms": 96.1,
+      "serializeP50Ms": 0.1,
+      "responseKB": 37.4
+    },
+    {
+      "name": "text \"war\", 4 refinements (disjunctive)",
+      "queries": 5,
+      "nbHits": 639,
+      "firstMs": 413.4,
+      "firstDbMs": 409.5,
+      "warmP50Ms": 396.5,
+      "warmP95Ms": 447.4,
+      "warmDbP50Ms": 391.5,
+      "serializeP50Ms": 0.1,
+      "responseKB": 36.8
+    },
+    {
+      "name": "sort by rating, page 40",
+      "queries": 2,
+      "nbHits": 103622,
+      "firstMs": 66.2,
+      "firstDbMs": 61.1,
+      "warmP50Ms": 66.1,
+      "warmP95Ms": 71,
+      "warmDbP50Ms": 61.6,
+      "serializeP50Ms": 0.1,
+      "responseKB": 33.8
+    },
+    {
+      "name": "text \"the\" (very common), 10 facets",
+      "queries": 1,
+      "nbHits": 952928,
+      "firstMs": 468.1,
+      "firstDbMs": 463,
+      "warmP50Ms": 469.6,
+      "warmP95Ms": 518.4,
+      "warmDbP50Ms": 464.6,
+      "serializeP50Ms": 0.1,
+      "responseKB": 35.4
+    },
+    {
+      "name": "new text each time + 1 refinement",
+      "queries": 2,
+      "nbHits": null,
+      "firstMs": null,
+      "warmP50Ms": 308.4,
+      "warmP95Ms": 365.2,
+      "warmDbP50Ms": 303.3,
+      "serializeP50Ms": 0.1,
+      "responseKB": 32.9
+    }
+  ],
+  "concurrency4": {
+    "clients": 4,
+    "batches": 40,
+    "throughputBatchesPerS": 7.5,
+    "p50Ms": 513.4,
+    "p95Ms": 871.5,
+    "maxMs": 889.5,
+    "peakRssMB": 1049
+  },
+  "concurrency16": {
+    "clients": 16,
+    "batches": 160,
+    "throughputBatchesPerS": 7.4,
+    "p50Ms": 2139.3,
+    "p95Ms": 2696.2,
+    "maxMs": 3002.6,
+    "peakRssMB": 1049
+  },
+  "activeMemoryMB": {
+    "rss": 1049,
+    "heapUsed": 2.1,
+    "external": null
+  }
+}

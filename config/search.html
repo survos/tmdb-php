@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Search · TMDB Movies 2026</title>
+<link rel="stylesheet" href="/assets/bootstrap.min.css"><link rel="stylesheet" href="/style.css">
+</head><body>
+<nav class="navbar navbar-dark bg-dark"><div class="container-fluid">
+<a class="navbar-brand fw-semibold" href="/">TMDB Movies 2026</a><a class="navbar-text ms-auto me-3" href="/ask">Ask the catalog</a><a class="navbar-text" href="/api/schema">Dataset schema</a></div></nav>
+
+<main class="container-fluid mt-3">
+  <div class="row g-4">
+    <aside class="col-lg-3 col-md-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 text-uppercase text-secondary mb-0">Filters</h2>
+        <div id="clear-refinements"></div>
+      </div>
+      <div id="facets"></div>
+    </aside>
+
+    <section class="col-lg-9 col-md-8">
+      <div class="d-flex gap-2 align-items-center mb-3">
+        <div id="searchbox" class="flex-grow-1"></div>
+        <div id="search-mode"></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+        <div class="small text-secondary">
+          <span id="stats"></span>
+          <span id="timing" class="ms-2"></span>
+        </div>
+        <div id="sort-by"></div>
+      </div>
+      <div id="current-refinements" class="mb-3"></div>
+      <div id="hits"></div>
+      <div id="pagination" class="d-flex justify-content-center my-4"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="container-fluid small text-secondary border-top py-3 mt-4">
+<a href="https://www.themoviedb.org/">This product uses the TMDB API but is not endorsed or certified by TMDB.</a> ·
+<a href="https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic">Dataset source</a></footer>
+<script src="/assets/instantsearch.production.min.js"></script><script type="module" src="/app.js"></script>
+</body></html>

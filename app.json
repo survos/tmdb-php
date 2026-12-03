@@ -1,0 +1,16 @@
+{
+  "name": "tmdb-php",
+  "healthchecks": {
+    "web": [
+      {
+        "type": "startup",
+        "name": "health",
+        "path": "/health",
+        "attempts": 8,
+        "wait": 5,
+        "timeout": 10,
+        "initialDelay": 2
+      }
+    ]
+  }
+}
