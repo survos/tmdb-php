@@ -24,6 +24,8 @@ The reference HTTP contract is wider than SearchBundle's standard InstantSearch 
 
 Semantic mode uses Node's 2,000-candidate packed-bit Hamming shortlist, exact cosine rerank and vote prior. PHP adds ID as a secondary shortlist sort to keep successive FPM requests deterministic. Node leaves equal Hamming distances unordered. Boundary ties can change individual semantic hits and facet counts across implementations. The parity suite checks exact lexical results, totals, facets, stats, highlights and ordering, plus the semantic candidate count and a top match. Timing fields are implementation-specific.
 
+Both live apps open the same physical `/data/movies-2026.v2.duckdb` file on fsn1. The [Hugging Face dataset](https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic) publishes `movies-2026.duckdb`. The [snapshot builder](https://github.com/survos/tmdb-node/blob/main/tools/build-snapshot.mjs) orders its rows by movie ID and adds the packed embedding index. The v2 file on the live host matches the SHA-256 in the Hetzner archive at `s3://survos-embeddings/tmdb/SHA256SUMS`.
+
 The DuckDB column profile in config/snapshot.json was generated with the Node implementation from the actual v2 snapshot. Local and production v2 files were independently built from the same source. The app checks their source metadata, row count and model digest and reads build timestamps from the open file. To update the snapshot or dataset configuration, regenerate and review the profile as part of the release:
 
 ~~~sh
