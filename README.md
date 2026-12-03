@@ -70,3 +70,5 @@ dokku config:set tmdb-php 'HEROKU_PHP_PLATFORM_REPOSITORIES=https://raw.githubus
 ~~~
 
 The repository supplies pdo_duckdb 2.0.1.2 for PHP 8.5, with DuckDB 2.0.1 statically linked. Mount the existing volume read-only at /data in deploy and run phases, set DB_PATH=/data/movies-2026.v2.duckdb, DUCKDB_THREADS=4, DUCKDB_MEMORY_LIMIT=1GB and WEB_CONCURRENCY=2. Configure OLLAMA_URL on the private Ollama network for semantic search and chat. The app needs neither a snapshot download nor a database migration.
+
+On fsn1 the proxied wildcard terminates visitor TLS at Cloudflare and forwards HTTP to the origin. This app has its own valid Let's Encrypt origin certificate. An app-scoped Dokku nginx include, cloudflare-edge.conf, forwards already-HTTPS visitor requests from Cloudflare's published ingress ranges to the app upstream. Ordinary direct HTTP redirects to HTTPS. A DNS-only A record or a hostname-specific strict TLS policy would allow removing that include. The Node app and zone-wide settings are independent.
