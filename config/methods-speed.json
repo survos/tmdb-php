@@ -32,6 +32,13 @@
       "browse": 110,
       "matches": 228,
       "first": "The Matrix (1999)"
+    },
+    "edge-only": {
+      "search": 11,
+      "filtered": 89,
+      "browse": 122,
+      "matches": 228,
+      "first": "The Matrix (1999)"
     }
   },
   "machine": "Apple M4 Pro",

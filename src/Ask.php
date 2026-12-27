@@ -28,7 +28,7 @@ final readonly class Ask
                 $status = 400;
             } else {
                 try {
-                    $search = new Search(new Snapshot());
+                    $search = new Search();
                     $result = $search->batch([(object)['indexName' => 'movies_semantic',
                         'params' => (object)['query' => $question, 'hitsPerPage' => 5]]])[0];
                     $records = array_map(fn($hit) => array_intersect_key($hit, array_flip(['id','title','year','overview','director'])), $result['hits']);

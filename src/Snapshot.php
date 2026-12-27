@@ -35,9 +35,7 @@ final class Snapshot
 
         // The reference app profiles the entire immutable corpus once. Ship its profile
         // with the release and check the source identity against the mounted v2 file.
-        $root = dirname(__DIR__);
-        $schema = json_decode(file_get_contents($root.'/config/snapshot.json'), true, flags: JSON_THROW_ON_ERROR);
-        $config = json_decode(file_get_contents($root.'/dataset.json'), true, flags: JSON_THROW_ON_ERROR);
+        $schema = self::profile();
         $identity = $this->rows('SELECT d.code, d.metadata::VARCHAR AS metadata, epoch_us(d.built_at) // 1000 AS dataset_ms,
             e.model_digest, epoch_us(e.built_at) // 1000 AS embedding_ms, (SELECT count(*) FROM movies) AS n
             FROM _dataset d CROSS JOIN _embeddings e');
@@ -48,13 +46,22 @@ final class Snapshot
             $row['model_digest'] !== $schema['embedding']['digest'] || $row['n'] !== $schema['totalRecords']) {
             throw new RuntimeException('Snapshot differs from the profiled TMDB release');
         }
-        foreach (['dataset', 'searchableAttributes', 'displayAttributes', 'hitsPerPage', 'primaryKey', 'titleAttribute', 'image'] as $key) {
-            $schema[$key] = $config[$key];
-        }
         $schema['database'] = basename($this->path);
         $schema['embedding']['builtAt'] = self::iso($row['embedding_ms']);
         $schema['embedding']['dataset']['built_at'] = self::iso($row['dataset_ms']);
         $this->schema = $schema;
+    }
+
+    /** The shipped profile of the release, without opening the file. */
+    public static function profile(): array
+    {
+        $read = static fn(string $file) => json_decode(file_get_contents(dirname(__DIR__).$file), true, flags: JSON_THROW_ON_ERROR);
+        $schema = $read('/config/snapshot.json');
+        $config = $read('/dataset.json');
+        foreach (['dataset', 'searchableAttributes', 'displayAttributes', 'hitsPerPage', 'primaryKey', 'titleAttribute', 'image'] as $key) {
+            $schema[$key] = $config[$key];
+        }
+        return $schema;
     }
 
     public static function ms(int $start): float

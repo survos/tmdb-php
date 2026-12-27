@@ -25,16 +25,18 @@ Keyword search can run on [edge-search](https://github.com/renruyi/edge-search) 
 ~~~sh
 ln -s "$DB_PATH" var/movies.duckdb
 cd ~/sites/edge-search-server
-npm run build-index -- ../tmdb-php/config/edge-search.json   # about 40 s, 290 MB
+npm run build-index -- ../tmdb-php/config/edge-search.json   # both indexes: about 100 s, 290 MB and 570 MB
 PORT=7802 npm start -- ../tmdb-php/config/edge-search.json
 ~~~
 
 Set these in `.env.local`:
 
-- `EDGE_SEARCH_DSN=edge-search://127.0.0.1:7802` offers EdgeSearch and shows a DuckDB / EdgeSearch switch beside the search box. The browser remembers the choice.
-- `SEARCH_ENGINE=edge` makes it the default. It is `duckdb` otherwise.
+- `EDGE_SEARCH_DSN=edge-search://127.0.0.1:7802` offers EdgeSearch and shows a DuckDB / EdgeSearch / EdgeSearch only switch beside the search box. The browser remembers the choice.
+- `SEARCH_ENGINE=edge` or `standalone` makes it the default. It is `duckdb` otherwise.
 
-`POST /api/search?engine=duckdb` or `?engine=edge` picks an engine for one call, and each edge result's `engine` field says which one answered. Meaning searches, excluded values, OR across facets and strict `<` or `>` bounds always go to DuckDB.
+`POST /api/search?engine=duckdb` or `?engine=edge` picks an engine for one call, and each EdgeSearch result's `engine` field says which one answered. Meaning searches, excluded values, OR across facets and strict `<` or `>` bounds always go to DuckDB.
+
+`?engine=standalone` uses the `movies_standalone` collection, which also holds the columns a result shows. PHP then opens DuckDB only for the searches listed above, and the search server never does.
 
 The engines count differently: DuckDB matches letters anywhere, so "war" also finds "award", while EdgeSearch matches whole words. EdgeSearch facet counts always ignore the facet's own filter, and its ranges have only `min` and `max`.
 
@@ -48,7 +50,7 @@ The adapter is not in a SearchBundle release yet. Until it is, run `~/sites/mono
 TARGETS="scan=http://127.0.0.1:8140/api/search?engine=duckdb,edge-php=http://127.0.0.1:8140/api/search?engine=edge" node bench/methods.js
 ~~~
 
-Use the ids from `methods.json` as names (`scan`, `fts`, `edge-php`, `edge-node`, `meaning`) and run PHP in production mode. PHP's built-in server ignores the shell's `APP_ENV` unless it is started with `-d variables_order=EGPCS`.
+Use the ids from `methods.json` as names (`scan`, `fts`, `edge-php`, `edge-only`, `edge-node`, `meaning`) and run PHP in production mode. PHP's built-in server ignores the shell's `APP_ENV` unless it is started with `-d variables_order=EGPCS`.
 
 ## Request path
 

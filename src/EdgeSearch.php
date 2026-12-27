@@ -6,12 +6,24 @@ use Survos\SearchBundle\Search\AbstractSearch;
 use Survos\SearchBundle\Search\Filter\{RangeFilter, TermFilter};
 use Survos\SearchBundle\Search\ResultSet\ResultSet;
 
-/** Finds, counts and ranks movies in edge-search-server. DuckDB still supplies the rows that are shown. */
+/**
+ * Finds, counts and ranks movies in edge-search-server. DuckDB supplies the rows that are shown,
+ * unless $standalone: that collection keeps its own copy of them.
+ */
 final readonly class EdgeSearch
 {
-    private const string COLLECTION = 'movies';
+    /** Columns the standalone collection returns; its genres column is a list, for the filter. */
+    private const array SHOWN = ['title', 'original_title', 'year', 'release_date', 'overview', 'tagline', 'genres_text', 'original_language',
+        'certification_us', 'runtime', 'vote_average', 'vote_count', 'popularity', 'poster_path', 'director', 'imdb_id', 'status'];
 
-    public function __construct(private string $dsn) {}
+    public function __construct(private string $dsn, public bool $standalone = false) {}
+
+    /** A movie as the DuckDB search returns it, from a standalone result. */
+    public static function row(array $doc, array $columns): array
+    {
+        $doc = ['id' => (int)$doc['_id'], 'genres' => $doc['genres_text'] ?? null] + $doc;
+        return array_combine($columns, array_map(static fn($column) => $doc[$column] ?? null, $columns));
+    }
 
     /** Null when only SQL can express the request, so DuckDB answers it. */
     public function find(SearchRequest $p): ?ResultSet
@@ -31,7 +43,8 @@ final readonly class EdgeSearch
             if ($facet['type'] === 'range') $ranges[] = $name;
         }
         $search->setAdapterConfig(new EdgeSearchParameters(
-            collection: self::COLLECTION, rangeFacets: $ranges, sourceFields: ['id'],
+            collection: $this->standalone ? 'movies_standalone' : 'movies', rangeFacets: $ranges,
+            sourceFields: $this->standalone ? self::SHOWN : ['id'],
             highlight: false, fuzzy: false, prefixSearch: false, maxFacetValues: $p->maxValues,
         ));
         $query = $search->createQuery()->setQueryString($words)->setActiveSort($sort)

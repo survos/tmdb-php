@@ -6,7 +6,7 @@ import { createDuckDBSearchClient } from '../assets/search-client.js';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:13913';
 const page = await fetch(base + '/search').then((r) => r.text()).catch(() => '');
-const skip = page.includes('data-engines="duckdb,edge"') ? false : 'set BASE_URL to an app with EDGE_SEARCH_DSN';
+const skip = page.includes('data-engines="duckdb,edge,standalone"') ? false : 'set BASE_URL to an app with EDGE_SEARCH_DSN';
 const search = async (engine, params, indexName = 'movies') => {
   const res = await fetch(`${base}/api/search?engine=${engine}`, { method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ requests: [{ indexName, params }] }) });
@@ -87,4 +87,18 @@ test('rejects bad requests and unknown engines', { skip }, async () => {
   assert.equal((await post('nope', {})).status, 400);
   assert.equal((await post('edge', { facetFilters: ['title:Alien'] })).status, 400);
   assert.equal((await post('edge', { numericFilters: ['year>=1990 OR 1=1'] })).status, 400);
+});
+
+test('EdgeSearch alone returns what EdgeSearch with DuckDB does', { skip }, async () => {
+  for (const [params, index] of [
+    [{}], [{ query: 'matrix' }], [{ query: 'love', page: 7 }], [{ query: '七人の侍' }], [{ query: 'samurai' }, 'movies_year_asc'], [{}, 'movies_title_asc'],
+    [{ query: 'war', facetFilters: [['genres:Drama', 'genres:History'], ['original_language:fr']], numericFilters: ['year>=1960'] }],
+    [{}, 'movies_rating_desc'], [{ query: 'zzqxv' }], [{ hitsPerPage: 0 }],
+  ]) {
+    const [alone, edge] = await Promise.all(['standalone', 'edge'].map((engine) => search(engine, { hitsPerPage: 24, facets: ['genres', 'status', 'year'], ...params }, index)));
+    const label = JSON.stringify([params, index]);
+    assert.equal(alone.engine, 'standalone', label);
+    for (const key of ['nbHits', 'facets', 'facets_stats', 'hits']) assert.deepEqual(alone[key], edge[key], `${label} ${key}`);
+  }
+  assert.equal((await search('standalone', { query: 'a lonely robot', hitsPerPage: 1 }, 'movies_semantic')).engine, 'duckdb');
 });

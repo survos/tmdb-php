@@ -5,21 +5,22 @@ use InvalidArgumentException;
 use JsonException;
 use Symfony\Component\HttpFoundation\{JsonResponse, RedirectResponse, Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Cache\CacheInterface;
 use Twig\Environment;
 
 final readonly class Controller
 {
-    /** @param string $engine the engine used when a request names none: duckdb or edge */
-    public function __construct(private string $engine, private string $edgeDsn)
+    /** @param string $engine the engine used when a request names none: duckdb, edge or standalone */
+    public function __construct(private string $engine, private string $edgeDsn, private CacheInterface $cache)
     {
         if (!in_array($engine, $this->engines(), true)) {
-            throw new \LogicException('SEARCH_ENGINE must be duckdb, or edge with EDGE_SEARCH_DSN set.');
+            throw new \LogicException('SEARCH_ENGINE must be duckdb, or edge or standalone with EDGE_SEARCH_DSN set.');
         }
     }
 
     private function engines(): array
     {
-        return $this->edgeDsn === '' ? ['duckdb'] : ['duckdb', 'edge'];
+        return $this->edgeDsn === '' ? ['duckdb'] : ['duckdb', 'edge', 'standalone'];
     }
 
     #[Route('/', name: 'home', methods: ['GET'])]
@@ -69,7 +70,10 @@ final readonly class Controller
     #[Route('/api/schema', methods: ['GET'])]
     public function schema(): JsonResponse
     {
-        return new JsonResponse((new Snapshot())->schema, headers: ['Cache-Control' => 'public, max-age=300']);
+        // The page asks for this before every visit; keep it from opening DuckDB each time.
+        $file = getenv('DB_PATH') ?: ($_SERVER['DB_PATH'] ?? '');
+        $schema = $this->cache->get('schema-'.md5($file.(@filemtime($file) ?: '')), static fn() => (new Snapshot())->schema);
+        return new JsonResponse($schema, headers: ['Cache-Control' => 'public, max-age=300']);
     }
 
     #[Route('/api/search', methods: ['POST'])]
@@ -87,7 +91,7 @@ final readonly class Controller
             $start = hrtime(true);
             $engine = $request->query->getString('engine') ?: $this->engine;
             if (!in_array($engine, $this->engines(), true)) throw new InvalidArgumentException('unknown search engine');
-            $search = new Search(new Snapshot(), $engine === 'edge' ? new EdgeSearch($this->edgeDsn) : null);
+            $search = new Search($engine === 'duckdb' ? null : new EdgeSearch($this->edgeDsn, $engine === 'standalone'));
             $results = $search->batch($requests);
             $db = Snapshot::ms($start);
             $serialize = hrtime(true);

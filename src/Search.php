@@ -7,21 +7,21 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class Search
 {
-    private DuckDbAdapter $adapter;
-    private OptionsResolver $options;
+    // Opened on first use: a standalone EdgeSearch request never needs the file.
+    private ?Snapshot $opened = null;
+    private Snapshot $snapshot { get => $this->opened ??= new Snapshot(); }
+    private readonly array $schema;
     private array $matches = [];
 
     /** With $edge, edge-search answers every request it can express and DuckDB the rest. */
-    public function __construct(private readonly Snapshot $snapshot, private readonly ?EdgeSearch $edge = null)
+    public function __construct(private readonly ?EdgeSearch $edge = null)
     {
-        $this->adapter = new DuckDbAdapter($snapshot->db);
-        $this->options = new OptionsResolver();
-        $this->adapter->configureParameters($this->options);
+        $this->schema = Snapshot::profile();
     }
 
     public function batch(array $requests): array
     {
-        $plans = array_map(fn($r) => new SearchRequest($r, $this->snapshot->schema), $requests);
+        $plans = array_map(fn($r) => new SearchRequest($r, $this->schema), $requests);
         return array_map(fn($p) => $this->edge ? ($this->edgeSearch($p) ?? $this->execute($p) + ['engine' => 'duckdb']) : $this->execute($p), $plans);
     }
 
@@ -36,23 +36,29 @@ final class Search
             $facets[$name] = (object)($p->facets[$name]['type'] === 'range' ? [] : array_filter($dist->getValues()));
         }
         foreach ($result->getFacetStats() as $name => $stat) $stats[$name] = ['min' => $stat->getMin(), 'max' => $stat->getMax()];
-        $ids = $p->size ? array_map(fn($hit) => (int)$hit->getData()['_id'], $result->getHits()) : [];
+        if ($this->edge->standalone) {
+            foreach ($p->size ? $result->getHits() : [] as $hit) $hits[] = Hit::format(EdgeSearch::row($hit->getData(), $this->schema['displayAttributes']), $p);
+        }
+        $ids = $p->size && !$this->edge->standalone ? array_map(fn($hit) => (int)$hit->getData()['_id'], $result->getHits()) : [];
         if ($ids) {
             $t = hrtime(true);
             // Finding the rowids first lets DuckDB skip the other columns of rows that don't match.
-            $columns = implode(', ', array_map(fn($c) => '"'.$c.'"', $this->snapshot->schema['displayAttributes']));
+            $columns = implode(', ', array_map(fn($c) => '"'.$c.'"', $this->schema['displayAttributes']));
             $rows = array_column($this->snapshot->rows("SELECT $columns FROM movies WHERE rowid IN (SELECT rowid FROM movies WHERE id IN (".implode(', ', $ids).'))'), null, 'id');
             foreach ($ids as $id) $hits[] = Hit::format($rows[$id], $p);
             $timings['rows'] = Snapshot::ms($t);
         }
         ['totalExact' => $exactTotal, 'facetsExact' => $exactFacets] = $result->getMetadata();
-        return ['engine' => 'edge'] + $this->response($p, $hits, $result->getTotalResults(), $facets, $stats, $start, $timings, $exactTotal, $exactFacets);
+        return ['engine' => $this->edge->standalone ? 'standalone' : 'edge'] + $this->response($p, $hits, $result->getTotalResults(), $facets, $stats, $start, $timings, $exactTotal, $exactFacets);
     }
 
     private function execute(SearchRequest $p): array
     {
         $start = hrtime(true);
-        $schema = $this->snapshot->schema;
+        $schema = $this->schema;
+        $adapter = new DuckDbAdapter($this->snapshot->db);
+        $options = new OptionsResolver();
+        $adapter->configureParameters($options);
         $table = 'movies';
         $params = [];
         $order = [];
@@ -110,14 +116,14 @@ final class Search
                 $facetColumns[$key] = "nullif($column, '')";
             }
         }
-        $search->setResolvedAdapterParameters($this->options->resolve([
+        $search->setResolvedAdapterParameters($options->resolve([
             'table' => $table, 'where' => $p->where, 'params' => $params,
             'selectColumns' => $p->size ? $select : ['d.id'], 'sortColumns' => ['requested' => implode(', ', $order)],
             'facetColumns' => $facetColumns, 'listFacets' => $listFacets, 'maxFacetValues' => $p->maxValues,
         ]));
         $query = $search->createQuery()->setActiveSort('requested')->setActiveHitsPerPage($p->size)->setCurrentPage($p->page + 1);
         $t = hrtime(true);
-        $result = $this->adapter->search($query, $search);
+        $result = $adapter->search($query, $search);
         $timings['adapter'] = Snapshot::ms($t);
         $facets = $stats = $hits = [];
         foreach ($result->getFacetDistributions() as $dist) $facets[$dist->getProperty()] = (object)$dist->getValues();
@@ -166,7 +172,7 @@ final class Search
         $terms = $params = [];
         foreach ($tokens as $token) {
             $columns = [];
-            foreach ($this->snapshot->schema['searchableAttributes'] as $column) {
+            foreach ($this->schema['searchableAttributes'] as $column) {
                 $columns[] = '"'.$column."\" ILIKE ? ESCAPE '\\'";
                 $params[] = '%'.SearchRequest::like($token).'%';
             }
