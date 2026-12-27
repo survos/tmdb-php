@@ -11,8 +11,10 @@ export function openMovies(url, fetchImpl = globalThis.fetch.bind(globalThis)) {
     // openCdnSearchIndex ignores alignChunks in 0.5.4 and then reads 64 KB at a time, about three times as much.
     store: httpChunkStore(url, {
       alignChunks: false,
-      fetch: async (...request) => {
-        const res = await fetchImpl(...request);
+      fetch: async (address, options) => {
+        // Chrome lets only one request at a time use its cached copy of a file, so parallel reads of an index file would
+        // queue: 3.4 s instead of 0.3 s for 20 reads. The pages read are kept in memory below instead.
+        const res = await fetchImpl(address, { ...options, cache: 'no-store' });
         const body = await res.arrayBuffer();
         used.requests++;
         used.bytes += body.byteLength;
