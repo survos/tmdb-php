@@ -62,7 +62,11 @@ ln -sfn ../var/browser-index public/movie-index          # local only
 BROWSER_INDEX_URL=https://127.0.0.1:8138/movie-index node --test test/browser.test.js
 ~~~
 
-`BROWSER_INDEX_URL` is the folder that holds `movies/CURRENT`; locally `/movie-index`. The host must allow byte ranges and, on another domain, cross-origin requests with a `Range` header. `movies/seg/*` never change once built, so they can be cached for good. `movies/CURRENT` names the current ones, so upload it last and cache it briefly.
+`BROWSER_INDEX_URL` is the folder that holds `movies/CURRENT`; locally `/movie-index`. The host must allow byte ranges and, on another domain, cross-origin requests with a `Range` header. `movies/seg/*` never change once built, so they can be cached for good. `movies/CURRENT` names the current ones, so upload it last and cache it briefly. The files are at `https://movies-index.survos.com` (Cloudflare R2, bucket `survos-movie-index`), with a copy in the Hetzner bucket of the same name. To upload after a rebuild, run this for each file in `seg/`, then for `CURRENT` with `--cache-control "public, max-age=60"`:
+
+~~~sh
+npx wrangler r2 object put survos-movie-index/movies/seg/FILE --file var/browser-index/movies/seg/FILE --remote --cache-control "public, max-age=31536000, immutable"
+~~~
 
 ## Request path
 
