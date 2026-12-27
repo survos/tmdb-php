@@ -52,6 +52,18 @@ TARGETS="scan=http://127.0.0.1:8140/api/search?engine=duckdb,edge-php=http://127
 
 Use the ids from `methods.json` as names (`scan`, `fts`, `edge-php`, `edge-only`, `edge-node`, `meaning`) and run PHP in production mode. PHP's built-in server ignores the shell's `APP_ENV` unless it is started with `-d variables_order=EGPCS`.
 
+## Search in the browser
+
+`/browser` has no search server. PHP delivers the page, and `assets/browser.js` reads byte ranges of public index files with `@edge-search/segments`. Build the files (about 45 s, 450 MB):
+
+~~~sh
+node bin/build-browser-index.js var/movies.duckdb       # writes var/browser-index
+ln -sfn ../var/browser-index public/movie-index          # local only
+BROWSER_INDEX_URL=https://127.0.0.1:8138/movie-index node --test test/browser.test.js
+~~~
+
+`BROWSER_INDEX_URL` is the folder that holds `movies/CURRENT`; locally `/movie-index`. The host must allow byte ranges and, on another domain, cross-origin requests with a `Range` header. `movies/seg/*` never change once built, so they can be cached for good. `movies/CURRENT` names the current ones, so upload it last and cache it briefly.
+
 ## Request path
 
 POST /api/search accepts 1–50 InstantSearch requests. GET /api/schema returns the reference schema. GET /health opens the mounted database and checks its identity and row count. Its timing reports distinguish the PDO open time, offline profile time and current request initialization. Pool counters and process measurements vary by runtime. The PHP pool entry describes the request's connection, and rss reports the FPM worker's high-water RSS.

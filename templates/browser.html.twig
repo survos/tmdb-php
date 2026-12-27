@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie search in your browser · TMDB Movies 2026</title>
+<link rel="stylesheet" href="{{ asset('lib/bootstrap.min.css') }}"><link rel="stylesheet" href="{{ asset('style.css') }}">
+</head><body>
+{% include '_nav.html.twig' %}
+<main class="container-xl my-4">
+  <h1 class="h2">Search {{ records|number_format }} movies with no search server</h1>
+  <p class="text-secondary methods-intro">This page reads small pieces of two public files and does the searching here, in your browser. It uses <a href="https://github.com/renruyi/edge-search">EdgeSearch</a>, which is open source.</p>
+  <form id="search" class="row g-2 mb-2" data-index="{{ index_url }}" role="search">
+    <div class="col-12 col-lg"><input name="q" type="search" class="form-control form-control-lg" placeholder="Search titles, taglines and plots…" aria-label="Search movies" autocomplete="off" autofocus></div>
+    <div class="col-6 col-md-3 col-lg-auto"><select name="genre" class="form-select form-select-lg" aria-label="Genre"><option value="">Any genre</option>{% for g in genres %}<option>{{ g }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 col-lg-auto"><select name="decade" class="form-select form-select-lg" aria-label="Decade"><option value="">Any decade</option>{% for d in range(2020, 1890, -10) %}<option value="{{ d }}">{{ d }}s</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 col-lg-auto"><select name="language" class="form-select form-select-lg" aria-label="Original language"><option value="">Any language</option>{% for code, name in languages %}<option value="{{ code }}">{{ name }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-md-3 col-lg-auto"><select name="sort" class="form-select form-select-lg" aria-label="Order"><option value="">Best match</option><option value="pop">Most popular</option><option value="year">Newest</option></select></div>
+  </form>
+  <div class="d-flex flex-wrap justify-content-between gap-2 small text-secondary mb-3">
+    <div id="status" role="status">Loading…</div><div id="meter"></div>
+  </div>
+  <div id="hits" class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-6 g-3"></div>
+  <div class="text-center my-4"><button id="more" type="button" class="btn btn-outline-primary" hidden>Show more</button></div>
+  <noscript>This search runs in your browser, so it needs JavaScript.</noscript>
+</main>
+<footer class="container-xl small text-secondary border-top py-3">
+<a href="https://www.themoviedb.org/">This product uses the TMDB API but is not endorsed or certified by TMDB.</a> ·
+<a href="https://huggingface.co/datasets/tacman1123/tmdb-movies-2026-nomic">Source dataset on Hugging Face</a></footer>
+{{ importmap('browser') }}
+</body></html>

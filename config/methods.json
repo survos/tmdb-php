@@ -60,6 +60,22 @@
     "engine": "standalone"
   },
   {
+    "id": "browser",
+    "title": "EdgeSearch in your browser",
+    "stack": "Public files, no search server",
+    "status": "local",
+    "summary": "PHP only delivers the page. The visitor's browser reads small pieces of the index and does the searching itself.",
+    "disk": "None",
+    "diskNote": "the index sits in public storage",
+    "memory": "None",
+    "memoryNote": "on the server; up to about 64 MB of index in the visitor's browser",
+    "s3": "0.45 GB",
+    "speedText": "About 0.3 seconds for a new word, with a 0.1 second delay added to each request to stand in for a real network. The first search takes about 0.6.",
+    "can": ["No search server to run or pay for", "Filters, sorting and misspellings", "Usually under 1 MB per new search"],
+    "cannot": ["First search downloads about 4.5 MB", "No counts beside the filters, which would add 9 MB", "Anyone can copy the index"],
+    "route": "browser"
+  },
+  {
     "id": "edge-node",
     "title": "EdgeSearch inside Node",
     "stack": "Node + DuckDB",

@@ -7,6 +7,7 @@ services:
         arguments:
             $engine: '%env(SEARCH_ENGINE)%'
             $edgeDsn: '%env(EDGE_SEARCH_DSN)%'
+            $browserIndexUrl: '%env(BROWSER_INDEX_URL)%'
         tags: ['controller.service_arguments']
     App\Ask:
         tags: ['controller.service_arguments']

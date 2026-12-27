@@ -11,7 +11,7 @@ use Twig\Environment;
 final readonly class Controller
 {
     /** @param string $engine the engine used when a request names none: duckdb, edge or standalone */
-    public function __construct(private string $engine, private string $edgeDsn, private CacheInterface $cache)
+    public function __construct(private string $engine, private string $edgeDsn, private string $browserIndexUrl, private CacheInterface $cache)
     {
         if (!in_array($engine, $this->engines(), true)) {
             throw new \LogicException('SEARCH_ENGINE must be duckdb, or edge or standalone with EDGE_SEARCH_DSN set.');
@@ -32,6 +32,22 @@ final readonly class Controller
         return new Response($twig->render('home.html.twig', [
             'methods' => $read('methods.json'), 'speeds' => $read('methods-speed.json'),
             'records' => $read('snapshot.json')['totalRecords'], 'engines' => $this->engines(),
+            'browserIndex' => $this->browserIndexUrl !== '',
+        ]));
+    }
+
+    /** PHP only delivers this page: the visitor's browser reads the index files and does the searching. */
+    #[Route('/browser', name: 'browser', methods: ['GET'])]
+    public function browser(Environment $twig): Response
+    {
+        if ($this->browserIndexUrl === '') return new Response('The browser search is not set up on this server.', 404, ['Content-Type' => 'text/plain']);
+        return new Response($twig->render('browser.html.twig', [
+            'index_url' => $this->browserIndexUrl,
+            'records' => json_decode(file_get_contents(dirname(__DIR__).'/config/snapshot.json'), true, flags: JSON_THROW_ON_ERROR)['totalRecords'],
+            'genres' => ['Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family', 'Fantasy', 'History',
+                'Horror', 'Music', 'Mystery', 'Romance', 'Science Fiction', 'TV Movie', 'Thriller', 'War', 'Western'],
+            'languages' => ['en' => 'English', 'fr' => 'French', 'es' => 'Spanish', 'ja' => 'Japanese', 'de' => 'German', 'pt' => 'Portuguese',
+                'zh' => 'Chinese', 'ru' => 'Russian', 'it' => 'Italian', 'ko' => 'Korean', 'hi' => 'Hindi', 'ar' => 'Arabic', 'nl' => 'Dutch', 'sv' => 'Swedish'],
         ]));
     }
 

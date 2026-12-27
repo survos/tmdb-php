@@ -13,7 +13,7 @@
   <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
   {% for m in methods %}
     {% set speed = speeds.methods[m.id]|default(null) %}
-    {% set here = m.engine is not defined or m.engine in engines %}
+    {% set here = m.route is defined ? browserIndex : m.engine is not defined or m.engine in engines %}
     <div class="col"><article class="card h-100"><div class="card-body d-flex flex-column">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <h2 class="h5 mb-0">{{ m.title }}</h2>
@@ -40,6 +40,7 @@
       <div class="mt-auto">
       {% if m.unlinked is defined %}<span class="small text-secondary">{{ m.unlinked }}</span>
       {% elseif not here %}<span class="small text-secondary">Not running on this server</span>
+      {% elseif m.route is defined %}<a href="{{ path(m.route, {q: 'matrix'}) }}">Try “matrix”</a>
       {% elseif m.url is defined %}<a href="{{ m.url }}">{{ m.linkText|default('Try “matrix”') }}</a>
       {% elseif m.meaning|default(false) %}<a href="{{ path('search', {movies: {query: m.sample, sortBy: 'movies_semantic'}}) }}">Try “{{ m.sample }}”</a>
       {% else %}<a href="{{ path('search', {engine: m.engine, movies: {query: 'matrix'}}) }}">Try “matrix”</a>{% endif %}
