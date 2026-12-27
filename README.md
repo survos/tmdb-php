@@ -18,6 +18,28 @@ On Survos machines, `secrets-pull` reads `APP_SECRET` and `MISTRAL_API_KEY` from
 
 The search page, schema, and keyword search work entirely from the local file. Movie cards link to the original site's film pages. The Meaning tab uses the matching Nomic v1.5 model at OLLAMA_URL (default http://127.0.0.1:11434). The model digest is checked against the snapshot. The /ask page uses the AI Chat bundle's Twig composer and Stimulus controller, retrieves five records via the same DuckDB search, and answers with catalog sources. Set `CHAT_PROVIDER=mistral` in `.env.local` to use hosted `ministral-8b-latest` for answers. The default provider is `ollama` with `gpt-oss:20b`. Override either provider’s model with `CHAT_MODEL`. Both providers use the same local Nomic embeddings. If the configured chat model is missing, the composer labels the catalog matches and still links their sources. Its bounded history lives in the browser's server-side session.
 
+## EdgeSearch
+
+Keyword search can run on [edge-search](https://github.com/renruyi/edge-search) instead of DuckDB. `~/sites/edge-search-server` finds, counts and ranks movies in a small file index, SearchBundle's `edge-search://` adapter calls it, and DuckDB supplies the rows shown.
+
+~~~sh
+ln -s "$DB_PATH" var/movies.duckdb
+cd ~/sites/edge-search-server
+npm run build-index -- ../tmdb-php/config/edge-search.json   # about 40 s, 290 MB
+PORT=7802 npm start -- ../tmdb-php/config/edge-search.json
+~~~
+
+Set these in `.env.local`:
+
+- `EDGE_SEARCH_DSN=edge-search://127.0.0.1:7802` offers EdgeSearch and shows a DuckDB / EdgeSearch switch beside the search box. The browser remembers the choice.
+- `SEARCH_ENGINE=edge` makes it the default. It is `duckdb` otherwise.
+
+`POST /api/search?engine=duckdb` or `?engine=edge` picks an engine for one call, and each edge result's `engine` field says which one answered. Meaning searches, excluded values, OR across facets and strict `<` or `>` bounds always go to DuckDB.
+
+The engines count differently: DuckDB matches letters anywhere, so "war" also finds "award", while EdgeSearch matches whole words. EdgeSearch facet counts always ignore the facet's own filter, and its ranges have only `min` and `max`.
+
+The adapter is not in a SearchBundle release yet. Until it is, run `~/sites/mono/link .` after `composer install`.
+
 ## Request path
 
 POST /api/search accepts 1–50 InstantSearch requests. GET /api/schema returns the reference schema. GET /health opens the mounted database and checks its identity and row count. Its timing reports distinguish the PDO open time, offline profile time and current request initialization. Pool counters and process measurements vary by runtime. The PHP pool entry describes the request's connection, and rss reports the FPM worker's high-water RSS.
@@ -42,6 +64,7 @@ Node tooling is for development only. With PHP and Node serving the same local s
 
 ~~~sh
 npm ci
+BASE_URL=http://127.0.0.1:13913 node --test test/edge.test.js   # needs EDGE_SEARCH_DSN
 DB_PATH=/absolute/path/to/movies-2026.v2.duckdb BASE_URL=http://127.0.0.1:13913 NODE_URL=http://127.0.0.1:13912 npm test
 BASE_URL=http://127.0.0.1:13912 BENCH_NAME=node-fpm-comparison npm run bench
 BASE_URL=http://127.0.0.1:13913 BENCH_NAME=php-fpm npm run bench

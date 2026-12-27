@@ -5,12 +5,39 @@ const schema = await fetch('/api/schema').then((r) => r.json());
 
 // Title, navbar and footer are rendered server-side (views/base.njk).
 
+// DuckDB / EdgeSearch switch, shown when the server offers both. The choice is remembered in this browser.
+const engineEl = document.querySelector('#search-engine');
+const engines = engineEl.dataset.engines.split(',');
+const engineNames = { duckdb: 'DuckDB', edge: 'EdgeSearch' };
+let engine = localStorage.getItem('searchEngine');
+if (!engines.includes(engine)) engine = engineEl.dataset.default;
+if (engines.length > 1) {
+  engineEl.innerHTML = `<div class="btn-group btn-group-sm" role="group" aria-label="Search engine">${engines
+    .map((e) => `<button type="button" class="btn btn-outline-secondary" data-engine="${e}">${engineNames[e]}</button>`).join('')}</div>`;
+  const mark = () => {
+    for (const b of engineEl.querySelectorAll('button')) {
+      b.classList.toggle('active', b.dataset.engine === engine);
+      b.setAttribute('aria-pressed', b.dataset.engine === engine);
+    }
+  };
+  engineEl.addEventListener('click', (e) => {
+    const picked = e.target.closest('[data-engine]')?.dataset.engine;
+    if (!picked || picked === engine) return;
+    engine = picked;
+    localStorage.setItem('searchEngine', engine);
+    mark();
+    search.refresh();
+  });
+  mark();
+}
+
 const timingEl = document.querySelector('#timing');
 const searchClient = createDuckDBSearchClient({
+  engine: () => engine,
   onTiming(t) {
     timingEl.textContent = t.cached
       ? '· cached in browser'
-      : `· ${t.roundTripMs} ms round trip (DuckDB ${t.dbMs} ms, ${t.requests} quer${t.requests === 1 ? 'y' : 'ies'})`;
+      : `· ${t.roundTripMs} ms round trip (server ${t.dbMs} ms, ${t.requests} quer${t.requests === 1 ? 'y' : 'ies'})`;
   },
 });
 
@@ -121,7 +148,7 @@ search.addWidgets([
     templates: {
       text: (d, { html }) => (semanticIndex && d.query && currentIndex() === semanticIndex
         ? html`<strong>${d.nbHits.toLocaleString()}</strong> of the ${schema.embedding.semanticCandidates.toLocaleString()} closest in meaning · ${d.processingTimeMS} ms`
-        : html`<strong>${d.nbHits.toLocaleString()}</strong> movies · ${d.processingTimeMS} ms in DuckDB`),
+        : html`<strong>${d.nbHits.toLocaleString()}</strong> movies · ${d.processingTimeMS} ms in ${engineNames[search.helper?.lastResults?._rawResults?.[0]?.engine ?? 'duckdb']}`),
     },
   }),
   widgets.sortBy({

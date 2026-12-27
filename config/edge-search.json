@@ -1,0 +1,18 @@
+{
+  "indexRoot": "../var/edge-search",
+  "collections": {
+    "movies": {
+      "duckdb": "../var/movies.duckdb",
+      "sql": "SELECT id, title, original_title, tagline, overview, list_sort(list_distinct(list_filter(string_split(genres, ', '), lambda x: x <> ''))) AS genres, nullif(original_language, '') AS original_language, nullif(certification_us, '') AS certification_us, list_sort(list_distinct(list_filter(string_split(production_countries, ', '), lambda x: x <> ''))) AS production_countries, nullif(status, '') AS status, CAST(year AS INTEGER) AS year, vote_average, CAST(vote_count AS INTEGER) AS vote_count, popularity, runtime, CAST(strftime(release_date, '%Y%m%d') AS INTEGER) AS release_day, round(vote_average * 1000) * 100000000 + vote_count AS rating FROM movies",
+      "schema": {
+        "id": "id",
+        "fields": { "title": { "weight": 6 }, "original_title": { "weight": 4 }, "tagline": { "weight": 1 }, "overview": { "weight": 1 } },
+        "filterable": ["genres", "original_language", "certification_us", "production_countries", "status"],
+        "facets": ["genres", "original_language", "certification_us", "production_countries", "status"],
+        "sortable": ["year", "vote_average", "vote_count", "popularity", "runtime", "release_day", "rating", "title"],
+        "text": { "stopWords": false, "stemming": false, "cjk": "bigrams" },
+        "ranking": { "numeric": [{ "field": "popularity", "factor": 0.25, "modifier": "log1p", "max": 1 }] }
+      }
+    }
+  }
+}

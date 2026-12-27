@@ -7,12 +7,25 @@ use Symfony\Component\HttpFoundation\{JsonResponse, RedirectResponse, Request, R
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
 
-final class Controller
+final readonly class Controller
 {
+    /** @param string $engine the engine used when a request names none: duckdb or edge */
+    public function __construct(private string $engine, private string $edgeDsn)
+    {
+        if (!in_array($engine, $this->engines(), true)) {
+            throw new \LogicException('SEARCH_ENGINE must be duckdb, or edge with EDGE_SEARCH_DSN set.');
+        }
+    }
+
+    private function engines(): array
+    {
+        return $this->edgeDsn === '' ? ['duckdb'] : ['duckdb', 'edge'];
+    }
+
     #[Route('/', methods: ['GET'])]
     public function home(Environment $twig): Response
     {
-        return new Response($twig->render('search.html.twig'));
+        return new Response($twig->render('search.html.twig', ['engine' => $this->engine, 'engines' => $this->engines()]));
     }
 
     #[Route('/movie/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
@@ -60,7 +73,9 @@ final class Controller
                 throw new InvalidArgumentException('requests must contain 1 to 50 objects');
             }
             $start = hrtime(true);
-            $search = new Search(new Snapshot());
+            $engine = $request->query->getString('engine') ?: $this->engine;
+            if (!in_array($engine, $this->engines(), true)) throw new InvalidArgumentException('unknown search engine');
+            $search = new Search(new Snapshot(), $engine === 'edge' ? new EdgeSearch($this->edgeDsn) : null);
             $results = $search->batch($requests);
             $db = Snapshot::ms($start);
             $serialize = hrtime(true);
@@ -71,6 +86,9 @@ final class Controller
             ], json: true);
         } catch (JsonException|InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);
+        } catch (EdgeSearchUnavailable $e) {
+            error_log($e->getPrevious()->getMessage());
+            return new JsonResponse(['error' => $e->getMessage()], 503);
         } catch (\Throwable $e) {
             error_log($e->getMessage());
             return new JsonResponse(['error' => 'internal error'], 500);

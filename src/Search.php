@@ -11,7 +11,8 @@ final class Search
     private OptionsResolver $options;
     private array $matches = [];
 
-    public function __construct(private readonly Snapshot $snapshot)
+    /** With $edge, edge-search answers every request it can express and DuckDB the rest. */
+    public function __construct(private readonly Snapshot $snapshot, private readonly ?EdgeSearch $edge = null)
     {
         $this->adapter = new DuckDbAdapter($snapshot->db);
         $this->options = new OptionsResolver();
@@ -21,7 +22,31 @@ final class Search
     public function batch(array $requests): array
     {
         $plans = array_map(fn($r) => new SearchRequest($r, $this->snapshot->schema), $requests);
-        return array_map($this->execute(...), $plans);
+        return array_map(fn($p) => $this->edge ? ($this->edgeSearch($p) ?? $this->execute($p) + ['engine' => 'duckdb']) : $this->execute($p), $plans);
+    }
+
+    private function edgeSearch(SearchRequest $p): ?array
+    {
+        $start = hrtime(true);
+        $result = $this->edge->find($p);
+        if ($result === null) return null;
+        $timings = ['edgeSearch' => Snapshot::ms($start)];
+        $facets = $stats = $hits = [];
+        foreach ($result->getFacetDistributions() as $name => $dist) {
+            $facets[$name] = (object)($p->facets[$name]['type'] === 'range' ? [] : array_filter($dist->getValues()));
+        }
+        foreach ($result->getFacetStats() as $name => $stat) $stats[$name] = ['min' => $stat->getMin(), 'max' => $stat->getMax()];
+        $ids = $p->size ? array_map(fn($hit) => (int)$hit->getData()['_id'], $result->getHits()) : [];
+        if ($ids) {
+            $t = hrtime(true);
+            // Finding the rowids first lets DuckDB skip the other columns of rows that don't match.
+            $columns = implode(', ', array_map(fn($c) => '"'.$c.'"', $this->snapshot->schema['displayAttributes']));
+            $rows = array_column($this->snapshot->rows("SELECT $columns FROM movies WHERE rowid IN (SELECT rowid FROM movies WHERE id IN (".implode(', ', $ids).'))'), null, 'id');
+            foreach ($ids as $id) $hits[] = Hit::format($rows[$id], $p);
+            $timings['rows'] = Snapshot::ms($t);
+        }
+        ['totalExact' => $exactTotal, 'facetsExact' => $exactFacets] = $result->getMetadata();
+        return ['engine' => 'edge'] + $this->response($p, $hits, $result->getTotalResults(), $facets, $stats, $start, $timings, $exactTotal, $exactFacets);
     }
 
     private function execute(SearchRequest $p): array
@@ -121,12 +146,16 @@ final class Search
                 $hits[] = Hit::format($row, $p);
             }
         }
-        $count = $result->getTotalResults();
+        return $this->response($p, $hits, $result->getTotalResults(), $facets, $stats, $start, $timings);
+    }
+
+    private function response(SearchRequest $p, array $hits, int $count, array $facets, array $stats, int $start, array $timings, bool $exactTotal = true, bool $exactFacets = true): array
+    {
         return [
             'index' => $p->sort['value'], 'query' => $p->query, 'params' => $p->encoded, 'hits' => $hits,
             'nbHits' => $count, 'page' => $p->page, 'hitsPerPage' => $p->size,
             'nbPages' => $p->size ? (int)ceil(min(10000, $count) / $p->size) : 0,
-            'exhaustiveNbHits' => true, 'exhaustiveFacetsCount' => true, 'exhaustive' => ['nbHits' => true, 'facetsCount' => true],
+            'exhaustiveNbHits' => $exactTotal, 'exhaustiveFacetsCount' => $exactFacets, 'exhaustive' => ['nbHits' => $exactTotal, 'facetsCount' => $exactFacets],
             'facets' => (object)$facets, 'facets_stats' => (object)$stats, 'processingTimeMS' => round(Snapshot::ms($start)),
             'processingTimingsMS' => $timings,
         ];

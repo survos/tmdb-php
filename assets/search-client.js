@@ -6,6 +6,7 @@ export function createDuckDBSearchClient({
   cacheSize = 64,
   fetch: fetchImpl = globalThis.fetch.bind(globalThis),
   onTiming = () => {},
+  engine = () => '',
 } = {}) {
   const cache = new Map();
 
@@ -16,17 +17,19 @@ export function createDuckDBSearchClient({
       const body = JSON.stringify({
         requests: requests.map((r) => ({ indexName: r.indexName, params: r.params ?? {} })),
       });
-      const cached = cache.get(body);
+      const url = endpoint + (engine() ? `?engine=${engine()}` : '');
+      const key = url + body;
+      const cached = cache.get(key);
       if (cached) {
-        cache.delete(body);
-        cache.set(body, cached);
+        cache.delete(key);
+        cache.set(key, cached);
         this.lastTiming = { ...cached.timing, cached: true, roundTripMs: 0 };
         onTiming(this.lastTiming);
         return structuredClone(cached.json);
       }
 
       const started = performance.now();
-      const res = await fetchImpl(endpoint, {
+      const res = await fetchImpl(url, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body,
@@ -43,7 +46,7 @@ export function createDuckDBSearchClient({
         dbMs: Number(res.headers.get('x-search-db-ms')),
         serializeMs: Number(res.headers.get('x-search-serialize-ms')),
       };
-      cache.set(body, { json, timing });
+      cache.set(key, { json, timing });
       if (cache.size > cacheSize) cache.delete(cache.keys().next().value);
       this.lastTiming = timing;
       onTiming(timing);
