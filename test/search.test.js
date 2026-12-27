@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import algoliasearchHelper from 'algoliasearch-helper';
 import { DuckDBInstance } from '@duckdb/node-api';
-import { createDuckDBSearchClient } from '../public/search-client.js';
+import { createDuckDBSearchClient } from '../assets/search-client.js';
 
 const DB_PATH = process.env.DB_PATH;
 const skip = !DB_PATH || (!/^s3:\/\//i.test(DB_PATH) && !existsSync(DB_PATH)) ? 'set DB_PATH to the movies-2026.duckdb snapshot' : false;

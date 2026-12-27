@@ -9,7 +9,7 @@ final class MovieModel
     public function candidates(Snapshot $snapshot, string $name, string $query): void
     {
         $e = $snapshot->schema['embedding'];
-        $url = getenv('OLLAMA_URL') ?: 'http://127.0.0.1:11434';
+        $url = ($_SERVER['OLLAMA_URL'] ?? getenv('OLLAMA_URL')) ?: 'http://127.0.0.1:11434';
         if ($url === 'off') throw new \InvalidArgumentException('semantic search is not available (no embedding model configured)');
         $client = HttpClient::createForBaseUri(rtrim($url, '/').'/', ['max_duration' => 30]);
         $models = $client->request('GET', 'api/tags')->toArray()['models'];

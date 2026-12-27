@@ -1,0 +1,3 @@
+local:
+  APP_SECRET: apps/tmdb-php/local#app_secret
+  MISTRAL_API_KEY: shared/mistral#api_key

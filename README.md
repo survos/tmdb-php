@@ -8,11 +8,15 @@ Install PHP 8.5 with mbstring and [pdo_duckdb](https://github.com/thomas-0816/pd
 
 ~~~sh
 composer install
+~/sites/docker/bin/secrets-pull
+export APP_ENV=dev
 export DB_PATH=/absolute/path/to/movies-2026.v2.duckdb
 symfony server:start
 ~~~
 
-The search page, schema, and keyword search work entirely from the local file. Movie cards link to the original site's film pages. The Meaning tab uses the matching Nomic v1.5 model at OLLAMA_URL (default http://127.0.0.1:11434). The model digest is checked against the snapshot. The /ask page uses the AI Chat bundle's Twig composer and Stimulus controller, retrieves five records via the same DuckDB search, and answers using Ollama's CHAT_MODEL (default gpt-oss:20b) with catalog sources. If the configured chat model is missing, the composer labels the catalog matches and still links their sources. Its bounded history lives in the browser's server-side session.
+On Survos machines, `secrets-pull` reads `APP_SECRET` and `MISTRAL_API_KEY` from OpenBao into the ignored `.env.local`. For an independent checkout, set your own persistent `APP_SECRET` there instead. You can also keep `APP_ENV` and `DB_PATH` there. Run `bin/console about` to check the active environment. The web debug toolbar is enabled in dev. Dokku uses a stable `APP_SECRET` and compiles the browser assets with AssetMapper during predeploy.
+
+The search page, schema, and keyword search work entirely from the local file. Movie cards link to the original site's film pages. The Meaning tab uses the matching Nomic v1.5 model at OLLAMA_URL (default http://127.0.0.1:11434). The model digest is checked against the snapshot. The /ask page uses the AI Chat bundle's Twig composer and Stimulus controller, retrieves five records via the same DuckDB search, and answers with catalog sources. Set `CHAT_PROVIDER=mistral` in `.env.local` to use hosted `ministral-8b-latest` for answers. The default provider is `ollama` with `gpt-oss:20b`. Override either provider’s model with `CHAT_MODEL`. Both providers use the same local Nomic embeddings. If the configured chat model is missing, the composer labels the catalog matches and still links their sources. Its bounded history lives in the browser's server-side session.
 
 ## Request path
 

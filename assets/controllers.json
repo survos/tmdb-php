@@ -1,0 +1,8 @@
+{
+    "controllers": {
+        "@survos/ai-chat-bundle": {
+            "chat": { "enabled": true, "fetch": "eager" }
+        }
+    },
+    "entrypoints": []
+}

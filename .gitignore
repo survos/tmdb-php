@@ -3,3 +3,6 @@
 /node_modules/
 .env.local
 *.duckdb*
+/public/assets/
+/config/reference.php
+/config/schema.json

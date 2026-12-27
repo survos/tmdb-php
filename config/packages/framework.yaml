@@ -1,0 +1,16 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    csrf_protection: true
+    session:
+        cookie_samesite: lax
+    asset_mapper:
+        paths:
+            - '%kernel.project_dir%/assets'
+    http_client:
+        scoped_clients:
+            mistral.client:
+                base_uri: 'https://api.mistral.ai/v1/'
+                auth_bearer: '%env(default::MISTRAL_API_KEY)%'
+                max_redirects: 0
+                max_duration: 30

@@ -1,7 +1,6 @@
 <?php
 namespace App;
 
-use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\{Request, Response, RedirectResponse};
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\{CsrfToken, CsrfTokenManagerInterface};
@@ -9,7 +8,7 @@ use Twig\Environment;
 
 final readonly class Ask
 {
-    public function __construct(private Environment $twig, private CsrfTokenManagerInterface $csrf) {}
+    public function __construct(private Environment $twig, private CsrfTokenManagerInterface $csrf, private CatalogChat $chat) {}
 
     #[Route('/ask', methods: ['GET', 'POST'])]
     public function __invoke(Request $request): Response
@@ -38,17 +37,11 @@ final readonly class Ask
                         $turns[] = ['role' => $m['role'] === 'You' ? 'user' : 'assistant', 'content' => $m['text']];
                     }
                     $turns[] = ['role' => 'user', 'content' => json_encode(['question' => $question, 'records' => $records], JSON_THROW_ON_ERROR)];
-                    $url = rtrim(getenv('OLLAMA_URL') ?: 'http://127.0.0.1:11434', '/');
-                    $response = HttpClient::create()->request('POST', $url.'/api/chat', ['max_duration' => 50, 'json' => [
-                        'model' => getenv('CHAT_MODEL') ?: 'gpt-oss:20b', 'think' => 'low', 'stream' => false, 'messages' => $turns,
-                    ]]);
-                    if ($response->getStatusCode() === 404) {
+                    $reply = $this->chat->answer($turns);
+                    if (null === $reply) {
                         $reply = 'The chat model is unavailable. Catalog matches for your question: '.implode(', ',
                             array_map(fn($r) => sprintf('%s (%s)', $r['title'], $r['year'] ?? 'year unknown'), $records)).'.';
-                    } else {
-                        $reply = $response->toArray()['message']['content'];
                     }
-                    if (trim($reply) === '') throw new \RuntimeException('Empty model response');
                     $messages[] = ['role' => 'You', 'text' => $question];
                     $messages[] = ['role' => 'Catalog', 'text' => $reply];
                     $session->set('messages', array_slice($messages, -10));
@@ -62,7 +55,7 @@ final readonly class Ask
             }
         }
         return new Response($this->twig->render('ask.html.twig', [
-            'messages' => $messages, 'sources' => $sources, 'token' => $this->csrf->getToken('ask')->getValue(), 'error' => $error,
+            'chatProvider' => $this->chat->provider, 'messages' => $messages, 'sources' => $sources, 'token' => $this->csrf->getToken('ask')->getValue(), 'error' => $error,
         ]), $status, ['Cache-Control' => 'private, no-store']);
     }
 }

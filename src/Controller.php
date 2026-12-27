@@ -5,13 +5,14 @@ use InvalidArgumentException;
 use JsonException;
 use Symfony\Component\HttpFoundation\{JsonResponse, RedirectResponse, Request, Response};
 use Symfony\Component\Routing\Attribute\Route;
+use Twig\Environment;
 
 final class Controller
 {
     #[Route('/', methods: ['GET'])]
-    public function home(): Response
+    public function home(Environment $twig): Response
     {
-        return new Response(file_get_contents(dirname(__DIR__).'/config/search.html'));
+        return new Response($twig->render('search.html.twig'));
     }
 
     #[Route('/movie/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]

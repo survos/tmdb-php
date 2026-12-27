@@ -12,5 +12,10 @@
         "initialDelay": 2
       }
     ]
+  },
+  "scripts": {
+    "dokku": {
+      "predeploy": "APP_ENV=prod php bin/console asset-map:compile"
+    }
   }
 }

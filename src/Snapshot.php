@@ -13,7 +13,7 @@ final class Snapshot
 
     public function __construct()
     {
-        $this->path = getenv('DB_PATH') ?: '/data/movies-2026.v2.duckdb';
+        $this->path = ($_SERVER['DB_PATH'] ?? getenv('DB_PATH')) ?: '/data/movies-2026.v2.duckdb';
         if (!is_file($this->path)) {
             throw new RuntimeException('Missing TMDB snapshot');
         }

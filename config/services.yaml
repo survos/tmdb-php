@@ -1,0 +1,15 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Controller:
+        tags: ['controller.service_arguments']
+    App\Ask:
+        tags: ['controller.service_arguments']
+
+    App\CatalogChat:
+        arguments:
+            $provider: '%env(CHAT_PROVIDER)%'
+            $model: '%env(CHAT_MODEL)%'
+            $ollamaUrl: '%env(OLLAMA_URL)%'
