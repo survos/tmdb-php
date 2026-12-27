@@ -63,7 +63,7 @@
     "id": "browser",
     "title": "EdgeSearch in your browser",
     "stack": "Public files, no search server",
-    "status": "local",
+    "status": "live",
     "summary": "PHP only delivers the page. The visitor's browser reads small pieces of the index and does the searching itself.",
     "disk": "None",
     "diskNote": "the index sits in public storage",
