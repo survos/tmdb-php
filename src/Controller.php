@@ -22,8 +22,20 @@ final readonly class Controller
         return $this->edgeDsn === '' ? ['duckdb'] : ['duckdb', 'edge'];
     }
 
-    #[Route('/', methods: ['GET'])]
-    public function home(Environment $twig): Response
+    #[Route('/', name: 'home', methods: ['GET'])]
+    public function home(Request $request, Environment $twig): Response
+    {
+        // Search used to live here, and InstantSearch keeps its state in the query string.
+        if ($request->query->has('movies')) return new RedirectResponse('/search?'.$request->getQueryString());
+        $read = static fn(string $file) => json_decode(file_get_contents(dirname(__DIR__).'/config/'.$file), true, flags: JSON_THROW_ON_ERROR);
+        return new Response($twig->render('home.html.twig', [
+            'methods' => $read('methods.json'), 'speeds' => $read('methods-speed.json'),
+            'records' => $read('snapshot.json')['totalRecords'], 'engines' => $this->engines(),
+        ]));
+    }
+
+    #[Route('/search', name: 'search', methods: ['GET'])]
+    public function searchPage(Environment $twig): Response
     {
         return new Response($twig->render('search.html.twig', ['engine' => $this->engine, 'engines' => $this->engines()]));
     }

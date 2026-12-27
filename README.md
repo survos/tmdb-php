@@ -40,6 +40,16 @@ The engines count differently: DuckDB matches letters anywhere, so "war" also fi
 
 The adapter is not in a SearchBundle release yet. Until it is, run `~/sites/mono/link .` after `composer install`.
 
+## Home page
+
+`/` compares the search methods; search itself is at `/search`. The text and sizes are in `config/methods.json`. The speeds come from `bench/methods.js`, which times the same searches on each running server:
+
+~~~sh
+TARGETS="scan=http://127.0.0.1:8140/api/search?engine=duckdb,edge-php=http://127.0.0.1:8140/api/search?engine=edge" node bench/methods.js
+~~~
+
+Use the ids from `methods.json` as names (`scan`, `fts`, `edge-php`, `edge-node`, `meaning`) and run PHP in production mode. PHP's built-in server ignores the shell's `APP_ENV` unless it is started with `-d variables_order=EGPCS`.
+
 ## Request path
 
 POST /api/search accepts 1–50 InstantSearch requests. GET /api/schema returns the reference schema. GET /health opens the mounted database and checks its identity and row count. Its timing reports distinguish the PDO open time, offline profile time and current request initialization. Pool counters and process measurements vary by runtime. The PHP pool entry describes the request's connection, and rss reports the FPM worker's high-water RSS.

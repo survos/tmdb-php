@@ -39,3 +39,9 @@ mark, .ais-Highlight-highlighted, .ais-Snippet-highlighted { background: #ffe58f
 
 /* Ask */
 .activity li { padding: .1rem 0; word-break: break-word; }
+
+/* Home page: search method cards */
+.methods-intro { max-width: 46rem; }
+.method-facts { display: grid; grid-template-columns: max-content 1fr; gap: .35rem .9rem; }
+.method-facts dt { font-weight: 400; color: var(--bs-secondary-color); }
+.method-facts dd { margin: 0; }

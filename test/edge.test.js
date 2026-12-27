@@ -5,7 +5,7 @@ import algoliasearchHelper from 'algoliasearch-helper';
 import { createDuckDBSearchClient } from '../assets/search-client.js';
 
 const base = process.env.BASE_URL ?? 'http://127.0.0.1:13913';
-const page = await fetch(base).then((r) => r.text()).catch(() => '');
+const page = await fetch(base + '/search').then((r) => r.text()).catch(() => '');
 const skip = page.includes('data-engines="duckdb,edge"') ? false : 'set BASE_URL to an app with EDGE_SEARCH_DSN';
 const search = async (engine, params, indexName = 'movies') => {
   const res = await fetch(`${base}/api/search?engine=${engine}`, { method: 'POST', headers: { 'content-type': 'application/json' },

@@ -5,10 +5,13 @@ const schema = await fetch('/api/schema').then((r) => r.json());
 
 // Title, navbar and footer are rendered server-side (views/base.njk).
 
-// DuckDB / EdgeSearch switch, shown when the server offers both. The choice is remembered in this browser.
+// DuckDB / EdgeSearch switch, shown when the server offers both. A link can pick one with
+// ?engine=, and the last choice is remembered in this browser.
 const engineEl = document.querySelector('#search-engine');
 const engines = engineEl.dataset.engines.split(',');
 const engineNames = { duckdb: 'DuckDB', edge: 'EdgeSearch' };
+const linked = new URLSearchParams(location.search).get('engine');
+if (engines.includes(linked)) localStorage.setItem('searchEngine', linked);
 let engine = localStorage.getItem('searchEngine');
 if (!engines.includes(engine)) engine = engineEl.dataset.default;
 if (engines.length > 1) {

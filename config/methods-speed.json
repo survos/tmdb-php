@@ -1,0 +1,39 @@
+{
+  "methods": {
+    "scan": {
+      "search": 261,
+      "filtered": 268,
+      "browse": 130,
+      "matches": 240,
+      "first": "Matrix (1998)"
+    },
+    "edge-php": {
+      "search": 63,
+      "filtered": 147,
+      "browse": 177,
+      "matches": 228,
+      "first": "The Matrix (1999)"
+    },
+    "meaning": {
+      "search": 203,
+      "matches": 2000,
+      "first": "The Dream Thief (2000)"
+    },
+    "fts": {
+      "search": 68,
+      "filtered": 70,
+      "browse": 51,
+      "matches": 228,
+      "first": "Matrix (1998)"
+    },
+    "edge-node": {
+      "search": 6,
+      "filtered": 109,
+      "browse": 110,
+      "matches": 228,
+      "first": "The Matrix (1999)"
+    }
+  },
+  "machine": "Apple M4 Pro",
+  "date": "2026-12-27"
+}
