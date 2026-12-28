@@ -1,0 +1,62 @@
+name: Standalone TMDB
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            binary: tmdb-linux-amd64
+          - runner: macos-15
+            binary: tmdb-darwin-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 100
+    env:
+      BINARY: ${{ matrix.binary }}
+      FRANKENPHP: 83071d3b979a3a7552cdef09376babf72882bb0f
+      DRIVER: 65f39ee704be363b522fac1b5ecd689db5d7522a
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+      - name: Install native prerequisites
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            grep -qw avx2 /proc/cpuinfo
+            sudo apt-get update
+            sudo apt-get install -y autoconf bison re2c libxml2-dev libonig-dev
+          else
+            test "$(uname -m)" = arm64
+            brew install autoconf bison re2c pkgconf oniguruma
+            echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+          fi
+      - name: Compile static ZTS PHP, DuckDB and FrankenPHP
+        run: bash standalone/build.sh
+      - name: Install headless Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/check" playwright@1.56.1
+          "$RUNNER_TEMP/check/node_modules/.bin/playwright" install chromium
+      - name: Test packaged app from a clean directory
+        run: bash standalone/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.binary }}
+          if-no-files-found: error
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
