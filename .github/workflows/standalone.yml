@@ -39,18 +39,34 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             grep -qw avx2 /proc/cpuinfo
             sudo apt-get update
-            sudo apt-get install -y autoconf bison re2c libxml2-dev libonig-dev
+            sudo apt-get install -y autoconf bison re2c libxml2-dev
           else
             test "$(uname -m)" = arm64
-            brew install autoconf bison re2c pkgconf oniguruma
+            brew install autoconf bison re2c pkgconf
             echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           fi
       - name: Compile static ZTS PHP and PDO DuckDB
         timeout-minutes: 25
         run: bash standalone/build.sh
+      - uses: actions/cache/restore@v4
+        id: go-cache
+        with:
+          path: |
+            ~/go/pkg/mod
+            ${{ runner.temp }}/go-cache
+          key: tmdb-${{ runner.os }}-${{ runner.arch }}-go1.27.3-${{ env.FRANKENPHP }}
       - name: Link FrankenPHP, verify SQL and embed Symfony
-        timeout-minutes: 25
+        timeout-minutes: 70
+        env:
+          GOCACHE: ${{ runner.temp }}/go-cache
         run: bash standalone/link.sh
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() && steps.go-cache.outputs.cache-hit != 'true' && steps.go-cache.outcome == 'success' }}
+        with:
+          path: |
+            ~/go/pkg/mod
+            ${{ runner.temp }}/go-cache
+          key: ${{ steps.go-cache.outputs.cache-primary-key }}
       - name: Install headless Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/check" playwright@1.56.1

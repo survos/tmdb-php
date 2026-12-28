@@ -17,7 +17,7 @@ timer_flag=--enable-zend-max-execution-timers
 if [[ $RUNNER_OS == macOS ]]; then
     platform=osx-arm64
     timer_flag=--disable-zend-max-execution-timers
-    export PKG_CONFIG_PATH="$(xcrun --show-sdk-path)/usr/lib/pkgconfig:$(brew --prefix oniguruma)/lib/pkgconfig"
+    export PKG_CONFIG_PATH="$(xcrun --show-sdk-path)/usr/lib/pkgconfig"
 fi
 curl -fsSL --connect-timeout 30 --max-time 300 --retry 2 "https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-static-libs-$platform.tar.gz" | tar xz
 tar xzf libduckdb-src.tar.gz
@@ -32,7 +32,7 @@ cd "$work/source"
 ./buildconf --force
 ./configure --prefix="$prefix" --disable-all --disable-cli --disable-cgi --disable-phpdbg \
     --enable-embed=static --enable-zts --disable-zend-signals "$timer_flag" \
-    --enable-pdo --with-pdo-duckdb --enable-mbstring --enable-ctype --enable-filter \
+    --enable-pdo --with-pdo-duckdb --enable-mbstring --disable-mbregex --enable-ctype --enable-filter \
     --enable-session --enable-tokenizer --enable-fileinfo --with-libxml --enable-xml \
     --enable-dom --enable-simplexml --with-iconv --with-zlib --enable-posix
 echo "Compiling PHP and PDO DuckDB"

@@ -6,7 +6,7 @@ work=$BUILD_DIR
 archives=$DUCK_ARCHIVES
 mkdir -p "$root/dist"
 if [[ $RUNNER_OS == macOS ]]; then
-    export PKG_CONFIG_PATH="$(xcrun --show-sdk-path)/usr/lib/pkgconfig:$(brew --prefix oniguruma)/lib/pkgconfig"
+    export PKG_CONFIG_PATH="$(xcrun --show-sdk-path)/usr/lib/pkgconfig"
 fi
 config=$prefix/bin/php-config
 test -f "$prefix/lib/libphp.a"
@@ -15,15 +15,13 @@ export CGO_CFLAGS="$("$config" --includes)"
 export CGO_LDFLAGS="-L$prefix/lib"
 libs=$("$config" --libs)
 if [[ $RUNNER_OS == macOS ]]; then
-    libs=${libs//-lonig/$(brew --prefix oniguruma)\/lib\/libonig.a}
     duck="${archives//-Wl,/-Wl,-force_load,} -lc++"
 else
-    libs=${libs//-lonig/-l:libonig.a}
     duck="-Wl,--whole-archive $archives -Wl,--no-whole-archive -lstdc++"
 fi
 cd "$work/franken/caddy/frankenphp"
 link() {
-    go build -v -tags nowatcher,nobrotli,netgo,osusergo \
+    go build -v -tags nowatcher,nobrotli,netgo,osusergo,nobadger,nomysql,nopgx \
         -ldflags "-s -w -linkmode external -extldflags '$duck $("$config" --ldflags) $libs'" -o "$1" .
 }
 touch ../../app.tar ../../app_checksum.txt
